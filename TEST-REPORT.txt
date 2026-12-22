@@ -1,0 +1,52 @@
+EduRaya V18 — verification report
+Release: 22 December 2026
+Test environment: headless Chromium 133 with Playwright, local release
+files routed to https://eduraya.test/; dummy content only, no live deployment.
+
+PASS — all 37 original V17 package paths retained; report-cards.js identical.
+PASS — desktop viewport 1366×900 and 390×844 mobile dashboard; no horizontal
+       overflow at tested mobile width. Six illustrated cards load.
+PASS — AI provider buttons resolve to official ChatGPT and Gemini URLs.
+PASS — manual AI reply imported into Notice; 15-slip preview preserved.
+PASS — search terms print master, booklet, chutti ka msg, ai workspace,
+       report cards resolve to expected tools.
+PASS — common writing errors corrected in a sample school notice.
+PASS — Print Master booklet planning for 1, 4, 7, 8, 12, 30 source pages.
+PASS — actual 7-page booklet exported as four PDF sides; pdftotext verified
+       reading order: BLANK+1, 2+7, 6+3, 4+5. Back subset = two PDF pages.
+PASS — six copies per source page repeat layout.
+PASS — actual N-up PDF page count for 1, 2, 4, 6, 8, 15 source pages per side;
+       seven source pages including a rotated page.
+PASS — reversed page range parsing.
+PASS — grayscale export initially failed (zero-based PDF.js page index);
+       corrected and rerun; four output sides successfully generated.
+PASS — 25 birthday themes render without a JS exception; square and wide
+       canvas size selection; 9:16 restored.
+PASS — two dummy birthday greetings exported as two PNGs in a ZIP.
+PASS — 10-second birthday video exported in Chromium (video/mp4, 2,196,863
+       bytes on final birthday test).
+PASS — 30 students: generated A4 report-card PDF, five actual pages
+       confirmed by pdfinfo.
+PASS — 100 students: result preview calculated 17 A4 sides with 6 per page.
+PASS — no uncaught page JS errors in the two automated test suites.
+
+Asset size: index.html 309,335 bytes raw / 108,889 bytes gzip estimate;
+six new illustrated WebP images together 49,636 bytes raw (not a measured
+network transfer). Print Master and premium birthday renderer load when
+opened. No formal Lighthouse or real-device speed/60 FPS claim.
+
+NOT TESTED / REMAINING LIMITS
+- Physical printer feed, duplex inversion, and clipping on a real printer.
+  Use calibration sheet, print 100% and inspect output before bulk printing.
+- Native Android/iOS, Safari, offline installation, real service worker
+  update, live GitHub deployment, WhatsApp sharing, audio and long-video export.
+- Existing OCR, XLS/XLSX imports, 500-student workload, all subject layouts and
+  comprehensive regression tests for every inherited tool. Existing code kept;
+  this update is not proof that every inherited tool is bug-free.
+- Actual ChatGPT/Gemini sign-in or API (no linked account in EduRaya).
+  Official provider opens separately; user copies prompt and reviews reply.
+- Wide/square formats fit the existing vertical artwork with padding.
+- Real student data avoided; browser permissions and external services can
+  affect functionality on individual devices.
+
+No live website or GitHub repository changed by this release build.
