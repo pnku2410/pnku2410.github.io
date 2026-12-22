@@ -1,0 +1,37 @@
+:root{--v19purple:#6545dc}
+.sr19{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#desk16 .hero16{padding:30px clamp(18px,3vw,38px);background:linear-gradient(125deg,#f1edff,#dcd5ff);border:1px solid #dfd6ff;min-height:250px}
+#desk16 .hero16 .copy16{max-width:70%;position:relative;z-index:2}
+#desk16 .hero16 h1{font-size:clamp(29px,4vw,48px);letter-spacing:-.055em;line-height:1.02;margin:12px 0 10px}
+#desk16 .intro19{font-size:15px;line-height:1.45;margin:0 0 14px;color:#504969;max-width:460px}
+#desk16 .bar16{position:relative;overflow:visible}
+.search19{display:flex;align-items:center;gap:9px;background:var(--paper16);border:1px solid #c5b8ee;border-radius:13px;padding:7px 9px;flex:1;min-width:0}
+.search19 svg{width:21px;min-width:21px;color:var(--purple16)}
+#desk16 .search19 input{border:0;background:transparent;box-shadow:none;padding:5px 0;min-width:0;flex:1;width:100%;font-size:14px;color:var(--ink16)}
+#desk16 .search19 button{display:block;background:#6042d8;border-radius:8px;color:white;flex:0 0 auto;min-height:34px;padding:7px 12px;font-size:13px}
+.hits19{position:absolute;left:0;right:0;top:100%;z-index:8;background:var(--paper16);border:1px solid var(--edge16);box-shadow:0 10px 25px #1c154c25;border-radius:12px;padding:6px}
+#desk16 .hits19 button{display:block;text-align:left;width:100%;padding:9px;color:var(--ink16);background:transparent;border:0;border-radius:7px}
+#desk16 .hits19 button:hover,#desk16 .hits19 button:focus-visible{background:#eae4ff;color:#34216b}
+.hits19 p{padding:6px 9px;font-size:13px}
+.start19{display:flex;align-items:center;justify-content:space-between;gap:18px;background:var(--paper16);border:1px solid var(--edge16);border-radius:16px;padding:16px 19px;margin-top:14px}
+.start19 h2{font-size:18px;margin:0;color:var(--ink16)}.start19 p{margin:5px 0 0;color:var(--muted16);font-size:13px}
+.quick19{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;min-width:58%}
+#desk16 .quick19 button,#desk16 .filter19 button{border:1px solid var(--edge16);background:var(--paper16);color:var(--ink16);border-radius:10px;font-size:13px;padding:9px 11px}
+#desk16 .quick19 button:hover,#desk16 .filter19 button[aria-pressed=true]{background:#6042d8;color:white;border-color:#6042d8}
+.filter19{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 12px}
+#desk16 .grid16 article[hidden],#desk16 .hits19[hidden],#install15[hidden]{display:none!important}
+#desk16 .grid16 article{box-shadow:0 2px 7px #26194e09}
+#desk16 .grid16 article:hover{border-color:#b9a5f1}
+#rcRoot .rcbar button[aria-current=step]{background:#6042d8;color:white;border-color:#6042d8}
+#rcRoot .rcscroll thead{position:sticky;top:0;background:var(--paper16,#fff);z-index:2}
+#rcRoot .rcscroll input:focus{outline:2px solid #7655e5;outline-offset:1px}
+#rcRoot #rcStatus:not(:empty){padding:9px 12px;background:#f0eaff;color:#423175;border-radius:9px;margin:8px 0}
+#install15:not([hidden]){background:#6042d8;color:white;border-color:#6042d8}
+@media(max-width:760px){#desk16 .hero16{min-height:0;padding:18px}#desk16 .hero16 .copy16{max-width:100%;width:100%}#desk16 .hero16 .art16{opacity:.16;right:0;pointer-events:none}#desk16 .intro19{font-size:13px;max-width:90%}.start19{display:block;padding:13px}.quick19{margin-top:9px}#desk16 .quick19 button{font-size:12px;padding:9px 6px}.filter19{gap:6px}#desk16 .filter19 button{font-size:12px;padding:7px 9px}.search19{gap:5px;padding:6px}#desk16 .search19 input{font-size:13px}.search19 svg{width:15px;min-width:15px}#desk16 .search19 button{padding:6px 8px;font-size:12px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important}}
+@media print{.start19,.filter19,.search19,.hits19{display:none!important}}
+html[data-theme=dark] #desk16 .hero16{background:linear-gradient(125deg,#242038,#35264e);border-color:#52426d;color:#f5f0ff}
+html[data-theme=dark] #desk16 .hero16 .intro19{color:#d5c9ec}
+html[data-theme=dark] #desk16 .hero16 h1 em{color:#c5b4ff}
+html[data-theme=dark] #desk16 .search19{border-color:#68578a}
+.start19 p{color:var(--mut16)}
