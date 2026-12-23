@@ -57,3 +57,85 @@ if($('desk16'))dashboard();else if($('edText')){let saved=['edSchool','edTitle',
  const old=dashboard;dashboard=function(...args){old(...args);let quick=document.querySelectorAll('.quick19 button');for(let b of quick){if(b.querySelector('strong')?.textContent==='Question paper'){b.querySelector('small').textContent='Set A/B · PDF · Booklet';b.onclick=()=>{location.href='paper-booklet.html'}}}};
  if(document.getElementById('desk16'))dashboard();else if(document.getElementById('studioQs'))link();
 })();
+
+/* Optional WhatsApp-style launcher. Reuse dashboard actions and preferences. */
+;(()=>{
+const tips={
+edNotice:'नोटिस लिखें, फिर WhatsApp पर शेयर करें या एक A4 पर 15 पर्चियाँ छापें।',
+studio:'सवाल जोड़ें और पेपर तैयार करें। बुकलेट के लिए अलग विकल्प नीचे है।',
+printMaster18:'PDF चुनें, फिर बुकलेट या एक पेज पर कई कॉपी का लेआउट चुनें।',
+reportCards18:'मार्क्स की फ़ाइल चुनें। प्रिंट से पहले हर बच्चे के अंक जाँच लें।',
+birthdayStudio:'फोटो और नाम जोड़ें, फिर अपना टेम्पलेट चुनें।',
+pdf13:'PDF चुनकर पेज जोड़ें या अलग करें।',edWriting:'अपना टेक्स्ट पेस्ट करके स्पेलिंग और ग्रामर जाँचें।',
+letter13:'पत्र का टेम्पलेट चुनें और अपनी जानकारी भरें।',v10Activity:'कक्षा चुनकर बच्चों के लिए गतिविधियाँ देखें।',
+home:'अपनी कक्षा या परीक्षा चुनकर टेस्ट शुरू करें।',bg13:'फोटो चुनें और उसका बैकग्राउंड हटाएँ।'}
+const previous=dashboard
+function mount(){
+ const hero=document.querySelector('#desk16 .hero16')
+ if(!hero||document.getElementById('waMode'))return
+ const btn=document.createElement('button')
+ btn.id='waMode';btn.type='button'
+ btn.style.cssText='display:inline-flex;align-items:center;gap:8px;background:#00775b;color:white;padding:10px 17px;font:600 15px system-ui;border:0;border-radius:24px;margin:10px 0;cursor:pointer;min-height:44px'
+ btn.innerHTML='<svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 17a9.7 9.7 0 1 1 4 4l-6 1zM7 10h10M7 14h6"/></svg>WhatsApp Mode'
+ hero.after(btn);btn.onclick=show
+}
+function show(){
+ const dialog=document.createElement('dialog')
+ dialog.style.cssText='width:100vw;max-width:none;height:100dvh;max-height:none;padding:0;margin:0;border:0;border-radius:0;overflow:hidden'
+ dialog.setAttribute('aria-label','EduRaya WhatsApp Mode')
+ document.body.append(dialog)
+ const holder=document.createElement('div');dialog.append(holder)
+ const root=holder.attachShadow({mode:'open'})
+ root.innerHTML=`<style>
+ *{box-sizing:border-box}main{display:grid;grid-template-columns:clamp(340px,34vw,440px) 1fr;height:100dvh;background:white;color:#16322e;font:15px system-ui,sans-serif}
+ aside,section{display:flex;flex-direction:column;min-height:0;min-width:0}aside{border-right:1px solid #deeae6}
+ header,nav,article,button,footer{display:flex;align-items:center;gap:9px}header{padding:14px;background:#006952;color:white;min-height:74px}strong{font-size:18px;flex:1}small{display:block;font:13px system-ui;color:#627772;margin-top:3px}header small{color:#d2f8eb}
+ button,input{font:inherit;border:none;background:none;color:inherit}button{cursor:pointer;text-align:left;border-radius:22px;padding:10px 13px}header button{background:#ffffff21;font-size:14px}button:hover{filter:brightness(.9);text-decoration:underline}
+ input,nav button{background:#eff5f3;border-radius:26px;padding:11px 15px}input{margin:14px 14px 0}nav{padding:12px;gap:4px}nav button{font-size:14px;padding:9px 13px}nav .active{background:#d6f7e6;color:#006247}
+ #rows{overflow:auto;flex:1}article{padding-right:10px}article.active{background:#e7f7f0}article button:first-child{flex:1;padding:13px 15px;gap:13px}i{width:46px;height:46px;flex:none;display:grid;place-items:center;border-radius:50%}svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+ article button+button{font-size:23px;color:#60756c}article [aria-pressed=true]{color:#bf7900}
+ section{background-color:#f2efe6;background-image:radial-gradient(#dcd9cf 1px,transparent 1px);background-size:18px 18px;overflow:auto}
+ #thread{padding:24px 6%;display:flex;flex-direction:column;align-items:flex-start;gap:14px}
+ p,footer{background:white;padding:14px 17px;border-radius:3px 16px 16px;line-height:1.6;box-shadow:0 1px 3px #0001;margin:0;max-width:95%}p.mine{align-self:flex-end;background:#d6fbd1;border-radius:16px 3px 16px 16px}
+ footer{flex-wrap:wrap;padding:10px}footer button{background:#00775b;color:white;font-weight:600}#back{display:none}
+ @media(max-width:720px){main{display:block}section,.chat aside{display:none}.chat section,#back{display:flex}aside,section{height:100%}article.active{background:white}header{gap:6px;padding:10px}strong{font-size:16px}header button{padding:10px}}
+ </style><main><aside><header><strong>EduRaya<small>WhatsApp Mode</small></strong><button>Normal Mode</button></header><input type="search" aria-label="Search tools" placeholder="Search tools • टूल खोजें"><nav></nav><div id="rows"></div></aside><section><header><button id="back" aria-label="Back to list">←</button><strong></strong><button>Normal Mode</button></header><div id="thread"></div></section></main>`
+ const el=s=>root.querySelector(s),main=el('main'),rows=el('#rows'),q=el('input'),thread=el('#thread')
+ let tab=0,current=cards16.find(c=>c[0]==='studio')||cards16[0]
+ const close=()=>dialog.close()
+ dialog.onclose=()=>dialog.remove()
+ root.querySelectorAll('header button').forEach(b=>b.onclick=close)
+ el('#back').onclick=()=>main.classList.remove('chat')
+ function add(parent,tag,label,action){let node=document.createElement(tag);node.textContent=label;if(action)node.onclick=action;parent.append(node);return node}
+ function render(){
+ el('nav').replaceChildren()
+ ;['All','Favourites','Recent'].forEach((label,i)=>add(el('nav'),'button',label,()=>{tab=i;render()}).className=i===tab?'active':'')
+ rows.replaceChildren()
+ const term=q.value.trim().toLowerCase(),hits=term?matches13(term):[]
+ const cards=tab===2?recent13.map(i=>cards16.find(c=>by16(c[0])===i)).filter(Boolean):cards16
+ for(const card of cards){
+ const [key,title,desc,icon,color,bg]=card,id=by16(key),fav=faves13.includes(id)
+ if((tab===1&&!fav)||(term&&!hits.includes(id)&&!(title+' '+desc+' '+tips[key]).toLowerCase().includes(term)))continue
+ const row=add(rows,'article','');if(card===current)row.className='active'
+ const b=add(row,'button','',()=>{current=card;main.classList.add('chat');render();threadView()})
+ const dp=add(b,'i','');dp.style.background=bg;dp.style.color=color;dp.innerHTML=g16(icon)||''
+ const text=add(b,'span','');add(text,'b',title);add(text,'small',desc)
+ const star=add(row,'button',fav?'★':'☆',()=>{star13(id);refresh16();render()})
+ star.setAttribute('aria-label','Favourite '+title);star.setAttribute('aria-pressed',fav)
+ }
+ if(!rows.children.length)add(rows,'p',term?'कोई टूल नहीं मिला।':tab===1?'☆ दबाकर टूल यहाँ जोड़ें।':'हाल में खोले गए टूल यहाँ दिखेंगे।')
+ }
+ function threadView(){
+ const [key,title,desc]=current,h=el('section strong')
+ h.textContent=title;add(h,'small','EduRaya • Tool guide')
+ thread.replaceChildren()
+ add(thread,'p',title).className='mine'
+ const reply=add(thread,'p','');add(reply,'b','RAYA');add(reply,'div',tips[key]||desc)
+ const actions=add(thread,'footer','')
+ add(actions,'button','Open '+title+' →',()=>{close();jump13(by16(key))})
+ if(key==='studio')add(actions,'button','Paper & Booklet →',()=>location.href='paper-booklet.html')
+ }
+ q.oninput=render;render();threadView();dialog.showModal()
+}
+dashboard=function(...args){const value=previous(...args);mount();return value};mount()
+})();
