@@ -185,7 +185,10 @@ if($('desk16'))dashboard();else if($('edText')){let saved=['edSchool','edTitle',
  function notice(q,draft=null,host=app){
  const holiday=/holiday|छुट्ट|अवकाश|ch+h?ut+i/.test(q);
  const tomorrow=/\b(kal|tomorrow)\b|कल/.test(q),today=/\b(today|aaj)\b|आज/.test(q);
- const date=new Date();if(tomorrow)date.setDate(date.getDate()+1);
+ // School dates follow IST, including during the UTC date rollover.
+ const india=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+ const parts=Object.fromEntries(india.map(p=>[p.type,p.value]));
+ const date=new Date(+parts.year,+parts.month-1,+parts.day+(tomorrow?1:0),12);
  const pad=n=>String(n).padStart(2,'0');
  const when=[date.getFullYear(),pad(date.getMonth()+1),pad(date.getDate())].join('-');
  const m=q.match(/(?:^|\s)([01]?\d|2[0-3])(?:[:.]([0-5]\d))?\s*(?:baj[ae]|बजे|am|pm|a\.m\.|p\.m\.)/);
@@ -200,8 +203,8 @@ if($('desk16'))dashboard();else if($('edText')){let saved=['edSchool','edTitle',
  <label>${L('विषय','Topic')}<select id="ezType"><option>PTM</option><option>${L('अवकाश','Holiday')}</option></select></label>
  <label>${L('संदेश की भाषा','Message language')}<select id="ezOut"><option>हिन्दी</option><option>English</option></select></label>
  <label class="ezWide">${L('स्कूल का नाम (वैकल्पिक)','School (optional)')}<input id="ezSchool" maxlength="100"></label>
- <label>${L('तारीख','Date')}<input type="date" id="ezDate" required></label>
- <label id="ezTimeBox">${L('समय','Time')}<input type="time" id="ezTime"></label>
+ <label>${L('तारीख (IST)','Date (IST)')}<input type="date" id="ezDate" required></label>
+ <label id="ezTimeBox">${L('समय (IST)','Time (IST)')}<input type="time" id="ezTime"></label>
  <label class="ezWide"><span id="ezWhere"></span><input id="ezPlace" maxlength="75"></label>
  </div><p id="ezHint" role="status"></p>
  <button class="ezPrimary">${L('संदेश देखें','Review message')} →</button></form>
