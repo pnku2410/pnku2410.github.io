@@ -57,3 +57,227 @@ if($('desk16'))dashboard();else if($('edText')){let saved=['edSchool','edTitle',
  const old=dashboard;dashboard=function(...args){old(...args);let quick=document.querySelectorAll('.quick19 button');for(let b of quick){if(b.querySelector('strong')?.textContent==='Question paper'){b.querySelector('small').textContent='Set A/B · PDF · Booklet';b.onclick=()=>{location.href='paper-booklet.html'}}}};
  if(document.getElementById('desk16'))dashboard();else if(document.getElementById('studioQs'))link();
 })();
+
+/* EduRaya • Easy workspace. Leave all classic routes and editors available. */
+;(()=>{
+ const classic=dashboard, $=id=>document.getElementById(id);
+ let en=read15('easyLang','hi')==='en', advanced=read15('advanced',false)===true;
+ const L=(h,e)=>en?e:h;
+ const jobs=[
+ ['megaphone','नोटिस बनाएं','Notice','PTM · WhatsApp',/ptm|meeting|बैठक|मीटिंग|notice|सूचना|नोटिस|msg|message|whatsapp|संदेश|holiday|छुट्ट|अवकाश|ch+h?ut+i/],
+ ['book-open-check','रिज़ल्ट बनाएं','Report cards','Excel · PDF',/marks|result|report|रिज[़]?ल्ट|रिपोर्ट|अंक|परिणाम/],
+ ['notebook-pen','पेपर बनाएं','Question paper','Set A/B · Booklet',/paper|ppr|पेपर|प्रश्न|question/],
+ ['files','प्रिंट निकालें','Print','A4 · 2, 4, 6, 15',/print|प्रिंट|duplex|booklet|एक पेज|ek page/],
+ ['cake','बर्थडे वीडियो','Birthday video','Photo · Video',/birth|bday|जन्मदिन|बर्थडे/],
+ ['image','PDF का काम','PDF tools','JPG · PDF',/pdf|पीडीएफ|पी डी एफ|jod|जोड़/],
+ ['book-open-check','टेस्ट दें','Practice tests','Class 6–10',/mock|test|practice|टेस्ट|अभ्यास|class ?[6-9]/],
+ ['blocks','सभी टूल देखें','All tools','EduRaya',/all tools|सभी टूल/],
+ ['mail-open','आवेदन लिखें','Teacher letters','Hindi · English',/letter|application|आवेदन|पत्र लिख|अर्जी/],
+ ['blocks','कक्षा गतिविधियाँ','Activities','LKG–8',/activit|गतिविधि/],
+ ['spell-check','लिखावट जाँचें','Writing checker','Grammar',/grammar|writing|spelling|व्याकरण/],
+ ['image','बैकग्राउंड हटाएं','Remove background','Photo',/background|बैकग्राउंड/]
+ ];
+ const name=i=>L(jobs[i][1],jobs[i][2]);
+ const button=(s,fn,c='')=>{let b=document.createElement('button');b.type='button';b.textContent=s;b.className=c;b.onclick=fn;return b};
+ const mode=()=>{advanced=!advanced;store15('advanced',advanced);dashboard()};
+ function showAll(){classic();addSwitch();$('desk16').querySelector('.filter19')?.scrollIntoView({block:'center'})}
+ function addSwitch(){
+ const row=document.createElement('div');row.className='ezToolbar';
+ row.append(button('← '+L('आसान मोड','Easy mode'),()=>{advanced=false;store15('advanced',false);dashboard()}));
+ $('desk16').prepend(row)
+ }
+ const previousClear=clearPrefs15;
+ clearPrefs15=function(){advanced=false;en=false;for(const k of ['advanced','easyLang','easyRecent'])try{localStorage.removeItem('ed15:'+k)}catch{} clearSession();previousClear()};
+ const sessionKey='edu-easy-notice';
+ function clearSession(){try{sessionStorage.removeItem(sessionKey)}catch{}}
+ function saved(){try{return JSON.parse(sessionStorage.getItem(sessionKey))}catch{return null}}
+ const privacy=edPrivacy;
+ edPrivacy=function(){
+ privacy();
+ const note=app.querySelector('ul li:nth-child(2)');
+ if(note)note.textContent='Easy Mode keeps the latest parent notice in this tab across reloads. Use Clear draft or Clear this session to remove it. School settings and explicitly saved notices remain in this browser until cleared in My school.';
+ const reset=Array.from(app.querySelectorAll('button')).find(b=>b.textContent.trim()==='Clear this session');
+ if(reset)reset.onclick=()=>{if(confirm('Discard this tab’s notice, forms, chat and uploads?')){clearSession();location.reload()}}
+ };
+ const recent=()=>read15('easyRecent',[]);
+ function track(i){if(i!==7)store15('easyRecent',[i,...(Array.isArray(recent())?recent():[]).filter(x=>x!==i)].slice(0,3))}
+ function match(q){
+ if(/application|आवेदन|अर्जी/.test(q))return 8;
+ if(/background|बैकग्राउंड/.test(q))return 11;
+ if(/ppr|question paper|पेपर|प्रश्न पत्र|\bpaper\b/.test(q)&&!/print|प्रिंट/.test(q))return 2;
+ if(/mock|मॉक/.test(q))return 6;
+ return jobs.findIndex(x=>x[4].test(q))
+ }
+ const digits=s=>s.toLowerCase().replace(/[०-९]/g,x=>x.charCodeAt(0)-2406);
+ async function go(i,q=''){
+ track(i);
+ if(i===0)return notice(q);
+ if(i===2){
+ const c=q.match(/(?:^|class *|कक्षा *|\s)(1[0-2]|[1-9])(?:th|st|nd|rd|वीं)?(?=\s|$)/);
+ const subject=[[/math|गणित/,'Mathematics'],[/sst|social science|सामाजिक/,'Social Science'],[/science|विज्ञान/,'Science'],[/english|अंग्रेजी/,'English'],[/hindi|हिंदी/,'Hindi']].find(x=>x[0].test(q));
+ const marks=q.match(/(\d{1,3})\s*(?:marks?|अंक)/);
+ const params=new URLSearchParams();
+ if(c)params.set('class',c[1]);if(subject)params.set('subject',subject[1]);if(marks)params.set('marks',marks[1]);
+ location.href='paper-booklet.html'+(params.size?'?'+params:'');return
+ }
+ if(i===3){
+ await printMaster18();
+ const n=q.match(/(?:^|\s)(15|[2468])(?=\s|$)/)?.[1];
+ if(n&&$('pmCount')){
+ $('pmRoot').querySelector(/repeat|copies|कॉपी/.test(q)?'[data-mode=repeat]':'[data-mode=nup]').click();
+ $('pmCount').value=n;$('pmCount').dispatchEvent(new Event('change'))
+ }
+ return
+ }
+ if(i===5){
+ if(/photo|image|फोटो|तस्वीर|jpg/.test(q))return pdf13(/pdf (to|se|से)/.test(q)?13:12);
+ if(/jod|merge|जोड़|combine/.test(q))return pdf13(0);
+ const box=$('ezOptions');box.replaceChildren();
+ for(const [j,h,e] of [[12,'फोटो से PDF','Photos to PDF'],[0,'PDF जोड़ें','Merge PDFs'],[1,'PDF अलग करें','Split PDF'],[13,'PDF से फोटो','PDF to images']])box.append(button(L(h,e),()=>pdf13(j)));
+ box.append(button(L('सभी PDF विकल्प','All PDF options'),()=>pdf13(0)));
+ box.firstChild.focus();box.scrollIntoView({block:'nearest'});return
+ }
+ ;[null,reportCards18,null,null,birthdayStudio,null,home,showAll,letter13,v10Activity,edWriting,bg13][i]()
+ }
+ dashboard=function(){
+ if(advanced){classic();addSwitch();return}
+ nav16++;clearInterval(clock);clearInterval(debateClock);v9Active(0);
+ app.innerHTML=`<section class="ez" lang="${en?'en':'hi'}">
+ <div class="ezToolbar"><button id="ezLang">${L('English','हिन्दी')}</button><button id="ezMode">Advanced</button></div>
+ <div class="ezHero"><div class="ezHello"><img width="54" height="54" alt="" src="${rayaPortrait}"><div><b>${L('नमस्ते, मैं हूँ RAYA','Hello, I’m RAYA')}</b><h1>${L('आज क्या करना है?','What would you like to do?')}</h1></div></div>
+ <form id="ezSearch"><input id="ezQ" type="search" autocomplete="off" aria-label="${L('काम खोजें','Find a task')}" placeholder="${L('जैसे, kal 10 baje PTM','Try “PTM tomorrow at 10 am”')}"><button type="button" id="ezMic" aria-label="${L('बोलकर खोजें','Voice search')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button><button class="ezPrimary">${L('खोजें','Go')} →</button></form>
+ <div id="ezExamples" class="ezRow"></div><div id="ezStatus" role="status"></div></div>
+ <div id="ezOptions" class="ezRow"></div><div id="ezGrid"></div><div id="ezRecent" class="ezRow"></div></section>`;
+ $('ezMode').onclick=mode;$('ezLang').onclick=()=>{en=!en;store15('easyLang',en?'en':'hi');dashboard()};
+ const input=$('ezQ'),status=$('ezStatus'),opts=$('ezOptions');
+ function search(){
+ const q=digits(input.value.trim()),i=match(q);
+ opts.replaceChildren();status.textContent='';
+ if(!q){input.focus();return}
+ if(i>=0)return go(i,q);
+ lookup13(input.value)
+ }
+ $('ezSearch').onsubmit=e=>{e.preventDefault();search()};
+ input.oninput=()=>{opts.replaceChildren();status.textContent='';const q=digits(input.value),i=match(q);if(i>=0)opts.append(button(name(i)+' →',()=>go(i,q)))};
+ for(const s of [L('कल 10 बजे PTM','PTM tomorrow at 10 am'),L('छुट्टी का संदेश','Holiday notice'),L('फोटो से PDF','Photos to PDF')])$('ezExamples').append(button(s,()=>{input.value=s;search()}));
+ for(let i=0;i<8;i++){
+ const b=button('',()=>go(i));b.innerHTML=`<span>${g16(jobs[i][0])}</span><strong>${name(i)}</strong><small>${jobs[i][3]}</small>`;$('ezGrid').append(b)
+ }
+ const row=$('ezRecent');
+ if(saved()){
+ const resume=button(L('अधूरा नोटिस खोलें','Resume this tab’s notice'),()=>notice('',saved()));
+ const clear=button(L('ड्राफ्ट हटाएं','Clear draft'),()=>{clearSession();resume.remove();clear.remove()});
+ row.append(resume,clear)
+ }
+ if(draft16())row.append(button(L('सहेजा नोटिस खोलें','Resume saved notice'),resume16));
+ if(Array.isArray(recent()))for(const i of recent().slice(0,3))if(Number.isInteger(i)&&jobs[i])row.append(button('↻ '+name(i),()=>go(i)));
+ const Voice=window.SpeechRecognition||window.webkitSpeechRecognition;
+ if(!Voice)$('ezMic').hidden=true;
+ else $('ezMic').onclick=()=>{
+ const r=new Voice();r.lang=en?'en-IN':'hi-IN';
+ status.textContent=L('बोलिए…','Listening…');$('ezMic').disabled=true;
+ r.onresult=e=>{if(input.isConnected){input.value=e.results[0][0].transcript;input.oninput();status.textContent=L('शब्द जाँचें और खोजें दबाएं।','Check the words and press Go.')}};
+ r.onerror=()=>status.textContent=L('आवाज़ नहीं मिली। ऊपर लिखकर खोजें।','Voice unavailable. Type your request above.');
+ r.onend=()=>{if(input.isConnected)$('ezMic').disabled=false};r.start()
+ }
+ };
+ function notice(q,draft=null){
+ const holiday=/holiday|छुट्ट|अवकाश|ch+h?ut+i/.test(q);
+ const tomorrow=/\b(kal|tomorrow)\b|कल/.test(q),today=/\b(today|aaj)\b|आज/.test(q);
+ const date=new Date();if(tomorrow)date.setDate(date.getDate()+1);
+ const pad=n=>String(n).padStart(2,'0');
+ const when=[date.getFullYear(),pad(date.getMonth()+1),pad(date.getDate())].join('-');
+ const m=q.match(/(?:^|\s)([01]?\d|2[0-3])(?:[:.]([0-5]\d))?\s*(?:baj[ae]|बजे|am|pm|a\.m\.|p\.m\.)/);
+ let hour=m?+m[1]:0;
+ const pm=/शाम|दोपहर|shaam|sham|evening|pm|p\.m\./.test(q),am=/सुबह|subah|morning|am\b|a\.m\./.test(q);
+ if(hour<12&&pm)hour+=12;else if(hour===12&&am)hour=0;
+ const hint=m&&+m[1]<=12&&!pm&&!am;
+ app.innerHTML=`<section class="ez ezNotice"><div class="ezToolbar"><button id="ezBack">← ${L('होम','Home')}</button><button id="ezClassic">${L('खुद लिखें','Write my own')}</button></div>
+ <form id="ezForm"><h1>${L('अभिभावकों को सूचना','Parent notice')}</h1>
+ <p>${L('1 विषय चुनें　 2 जानकारी भरें　 3 जाँचें','1 Choose　 2 Fill in　 3 Review')}</p>
+ <div class="ezFields">
+ <label>${L('विषय','Topic')}<select id="ezType"><option>PTM</option><option>${L('अवकाश','Holiday')}</option></select></label>
+ <label>${L('संदेश की भाषा','Message language')}<select id="ezOut"><option>हिन्दी</option><option>English</option></select></label>
+ <label class="ezWide">${L('स्कूल का नाम (वैकल्पिक)','School (optional)')}<input id="ezSchool" maxlength="100"></label>
+ <label>${L('तारीख','Date')}<input type="date" id="ezDate" required></label>
+ <label id="ezTimeBox">${L('समय','Time')}<input type="time" id="ezTime"></label>
+ <label class="ezWide"><span id="ezWhere"></span><input id="ezPlace" maxlength="75"></label>
+ </div><p id="ezHint" role="status"></p>
+ <button class="ezPrimary">${L('संदेश देखें','Review message')} →</button></form>
+ <section id="ezReview" hidden><h2>${L('भेजने से पहले जाँचें','Check before sharing')}</h2><p id="ezSummary"></p>
+ <textarea rows="6" id="ezBody" aria-label="${L('संदेश बदलें','Edit message')}"></textarea>
+ <div class="ezRow" id="ezActions"></div><p role="status" id="ezFeedback"></p></section></section>`;
+ window.scrollTo(0,0);
+ $('ezBack').onclick=()=>dashboard();$('ezClassic').onclick=()=>edNotice();
+ $('ezType').selectedIndex=holiday?1:0;$('ezOut').selectedIndex=/english|अंग्रेजी/.test(q)?1:/hindi|हिंदी/.test(q)?0:+en;
+ $('ezSchool').value=school16();if(today||tomorrow)$('ezDate').value=when;
+ if(m)$('ezTime').value=pad(hour)+':'+(m[2]||'00');
+ const info=document.createElement('p');
+ info.textContent=L('इस टैब में आखिरी ड्राफ्ट रहता है। होम से हटा सकते हैं।','The latest draft stays in this tab. Clear it from Home.');
+ $('ezForm').append(info);
+ const update=()=>{
+ const h=$('ezType').selectedIndex;
+ $('ezTimeBox').hidden=!!h;$('ezTime').required=!h;
+ $('ezWhere').textContent=h?L('कारण (वैकल्पिक)','Reason (optional)'):L('स्थान (वैकल्पिक)','Venue (optional)');
+ $('ezHint').textContent=hint&&!h?L('सुबह या शाम का समय जाँच लें।','Check AM or PM before continuing.'):L('तारीख और समय जाँच लें।','Please verify the date and time.')
+ };
+ update();$('ezType').onchange=()=>{$('ezPlace').value='';update()};
+ const form=$('ezForm'),review=$('ezReview'),body=$('ezBody'),actions=$('ezActions'),feedback=$('ezFeedback');
+ form.onsubmit=e=>{
+ e.preventDefault();
+ const h=$('ezType').selectedIndex,eng=$('ezOut').selectedIndex,where=$('ezPlace').value.trim(),school=$('ezSchool').value.trim();
+ const d=new Date($('ezDate').value+'T12:00:00'),locale=eng?'en-IN':'hi-IN';
+ const day=d.toLocaleDateString(locale,{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+ let time=h?'':new Date('2000-01-01T'+$('ezTime').value).toLocaleTimeString(locale,{hour:'numeric',minute:'2-digit',hour12:true});
+ if(!eng&&!h){
+ const hr=Number($('ezTime').value.slice(0,2));
+ time=(hr<5?'रात ':hr<12?'सुबह ':hr<16?'दोपहर ':hr<19?'शाम ':'रात ')+(hr%12||12)+':'+$('ezTime').value.slice(3)+' बजे'
+ }
+ const title=h?(eng?'Holiday notice':'अवकाश सूचना'):(eng?'Parent–Teacher Meeting':'अभिभावक–शिक्षक बैठक');
+ const msg=eng?'Dear parents,\n'+(h?'The school will remain closed on '+day+(where?' ('+where+')':'')+'.':'Please join us for a parent–teacher meeting on '+day+' at '+time+(where?' at '+where:'')+' to discuss your child’s progress.')+'\nThank you.':
+ 'प्रिय अभिभावकों,\n'+(h?day+' को '+(where?where+' के कारण ':'')+'विद्यालय बंद रहेगा।':day+' को '+time+' '+(where?where+' में ':'')+'अभिभावक–शिक्षक बैठक होगी। कृपया अपने बच्चे की प्रगति पर चर्चा के लिए समय पर आएँ।')+'\nधन्यवाद।';
+ form.hidden=true;review.hidden=false;body.value=msg;feedback.textContent='';
+ $('ezSummary').textContent=[school,title].filter(Boolean).join(' · ');
+ const full=()=>[school,title,body.value.trim()].filter(Boolean).join('\n\n');
+ const valid=()=>{if(body.value.trim())return true;feedback.textContent=L('पहले संदेश लिखें।','Enter a message first.');body.focus();return false};
+ const move=print=>{
+ if(!valid())return;
+ edNotice();$('edSchool').value=school;$('edTitle').value=title;$('edText').value=body.value.trim();$('edCopies').value='15';
+ $('edText').dispatchEvent(new Event('input',{bubbles:true}));
+ if(edNoticePreview(true)&&print)edPrint();else if(print)$('edWarn').scrollIntoView({block:'center'})
+ };
+ actions.replaceChildren(button('WhatsApp',()=>{if(valid())edShare(full())},'ezPrimary'),
+ button(L('कॉपी करें','Copy'),async()=>{if(!valid())return;try{await navigator.clipboard.writeText(full());feedback.textContent=L('कॉपी हो गया।','Copied.')}catch{prompt(L('कॉपी करें','Copy'),full())}}),
+ button(L('15 पर्चियाँ · प्रिंट / PDF','15 slips · Print / PDF'),()=>move(true)),
+ button(L('और विकल्प','More options'),()=>move(false)),
+ button(L('बदलाव हटाएं','Undo edits'),()=>{body.value=msg}),
+ button(L('← विवरण बदलें','← Edit details'),()=>{if(body.value!==msg&&!confirm(L('बदला हुआ संदेश फिर से बनेगा। आगे बढ़ें?','Rebuild the message and discard edits?')))return;form.hidden=false;review.hidden=true;save()}));
+ body.focus();save()
+ }
+ function save(){
+ const data={values:fields.map(k=>$(k).value),message:review.hidden?null:body.value};
+ try{sessionStorage.setItem(sessionKey,JSON.stringify(data))}catch{}
+ }
+ const fields=['ezType','ezOut','ezSchool','ezDate','ezTime','ezPlace'];
+ form.addEventListener('input',save);form.addEventListener('change',save);body.oninput=save;
+ if(draft?.values?.length===fields.length){
+ fields.forEach((k,i)=>$(k).value=draft.values[i]);update();
+ if(draft.message!=null&&form.checkValidity()){form.requestSubmit();body.value=draft.message;save()}
+ }
+ }
+ // Keep the editor controls intact and show short, contextual instructions once per view.
+ const help=[
+ ['rcRoot','मार्कशीट के लिए Upload marksheet चुनें। नाम और अंक जाँचने के बाद ही PDF निकालें।','Select Upload marksheet, check names and marks, then export.'],
+ ['pmRoot','PDF चुनें। अलग पन्नों के लिए Pages on one sheet और एक जैसी कॉपी के लिए Repeat a page चुनें।','Choose a PDF. Use Pages on one sheet for different pages or Repeat a page for copies.'],
+ ['jobP','Task में काम चुनें, फिर फ़ाइल चुनें। फोटो से PDF के लिए Images to PDF चुनें।','Choose a task, then select files. For photos, choose Images to PDF.'],
+ ['pic12','डिज़ाइन चुनें, फोटो और नाम डालें, फिर वीडियो जाँचें।','Choose a design, add a photo and name, then preview.'],
+ ['schoolL','पत्र चुनें और कोष्ठक वाली जानकारी बदलें। छापने से पहले जाँच लें।','Choose a letter and replace the bracketed details before printing.']
+ ];
+ new MutationObserver(()=>{
+ if(advanced||$('ezGuide')||$('desk16')||app.querySelector('.ez'))return;
+ const item=help.find(([id])=>$(id));if(!item)return;
+ const guide=document.createElement('aside');guide.id='ezGuide';guide.className='noPrint';
+ guide.textContent=L(item[1],item[2]);app.prepend(guide)
+ }).observe(app,{childList:true});
+ if($('desk16'))dashboard()
+})();
