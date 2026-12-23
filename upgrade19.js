@@ -49,3 +49,11 @@ const oldLetter22=letter13;letter13=function(...args){oldLetter22(...args);let p
 const oldHub22=schoolHub;schoolHub=function(){oldHub22();let grid=app.querySelector('.v9grid'),title=app.querySelector('h1');if(!grid||!title)return;let strip=make('section','er22-hub'),h=make('h2','','Most used tools');strip.append(h);let list=make('div','er22-hubgrid');for(let [label,key] of [['Report cards','reportCards18'],['Notice maker','edNotice'],['Question paper','studio'],['Print Master','printMaster18'],['PDF Studio','pdf13'],['Birthday studio','birthdayStudio']])list.append(button(label,()=>jump13(by16(key))));strip.append(list);let search=app.querySelector('.v9search');if(search)search.after(strip);else title.after(strip)};
 if($('desk16'))dashboard();else if($('edText')){let saved=['edSchool','edTitle','edText','edCopies','edSize'].map(id=>$(id).value);edNotice();['edSchool','edTitle','edText','edCopies','edSize'].forEach((id,i)=>$(id).value=saved[i]);$('edText').dispatchEvent(new Event('input',{bubbles:true}));edNoticePreview()}else if($('studioQs'))studio();else if($('wish12'))birthdayStudio();
 })();
+
+/* V23 — integrated Paper & Booklet workspace. Existing classic editor retained. */
+(()=>{
+ const prior=studio,link=()=>{let root=app.querySelector('h1')||app.querySelector('h2');if(!root||app.querySelector('.pb23-entry'))return;let bar=document.createElement('div');bar.className='pb23-entry';let text=document.createElement('div'),t=document.createElement('strong'),p=document.createElement('p'),a=document.createElement('a');t.textContent='Question Paper & Booklet Maker';p.textContent='Exact source questions, Set A/B, A4 PDF and folded A5 booklet.';text.append(t,p);a.href='paper-booklet.html';a.textContent='Open new paper maker →';bar.append(text,a);root.insertAdjacentElement('afterend',bar)};
+ studio=function(...args){prior(...args);link()};
+ const old=dashboard;dashboard=function(...args){old(...args);let quick=document.querySelectorAll('.quick19 button');for(let b of quick){if(b.querySelector('strong')?.textContent==='Question paper'){b.querySelector('small').textContent='Set A/B · PDF · Booklet';b.onclick=()=>{location.href='paper-booklet.html'}}}};
+ if(document.getElementById('desk16'))dashboard();else if(document.getElementById('studioQs'))link();
+})();

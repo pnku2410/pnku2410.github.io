@@ -109,3 +109,4 @@ html[data-theme=dark] #desk16 .search19{border-color:#68578a}
 #pmRoot .er18-fields label[hidden]{display:none!important}
 #pmRoot .er22-fold .er18-fields{margin:10px 0}
 @media(max-width:650px){#pmRoot .pmchoices{grid-template-columns:1fr;gap:5px}#pmRoot .pmchoices button{min-height:52px;padding:9px}}
+.pb23-entry{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border:1px solid #cabfff;border-radius:13px;padding:14px;margin:12px 0;background:rgba(118,86,228,.09)}.pb23-entry p{margin:4px 0 0;color:inherit;font-size:13px}.pb23-entry a{background:#6142cf;color:white!important;text-decoration:none;padding:11px 16px;border-radius:10px;font-weight:700}
