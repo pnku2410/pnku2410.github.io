@@ -110,3 +110,63 @@ html[data-theme=dark] #desk16 .search19{border-color:#68578a}
 #pmRoot .er22-fold .er18-fields{margin:10px 0}
 @media(max-width:650px){#pmRoot .pmchoices{grid-template-columns:1fr;gap:5px}#pmRoot .pmchoices button{min-height:52px;padding:9px}}
 .pb23-entry{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;border:1px solid #cabfff;border-radius:13px;padding:14px;margin:12px 0;background:rgba(118,86,228,.09)}.pb23-entry p{margin:4px 0 0;color:inherit;font-size:13px}.pb23-entry a{background:#6142cf;color:white!important;text-decoration:none;padding:11px 16px;border-radius:10px;font-weight:700}
+
+/* Easy workspace */
+.ez,.ezToolbar{max-width:1050px;margin:auto;color:var(--ink16)}
+.ezToolbar,.ez .ezRow,.ezHello,.ez #ezSearch{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ezToolbar{justify-content:flex-end;margin-bottom:12px}
+.ez button,.ezToolbar button,#desk16 .ezToolbar button{background:var(--paper16);color:var(--ink16);border:1px solid var(--edge16);border-radius:13px;font:inherit;font-weight:600;font-size:15px;min-height:44px;padding:9px 15px;cursor:pointer;box-shadow:none}
+.ez button:hover,.ezToolbar button:hover{border-color:var(--purple16)}
+.ez :focus-visible,.ezToolbar :focus-visible{outline:3px solid #996eff;outline-offset:3px}
+.ez .ezHero{background:linear-gradient(115deg,#ebe5ff,#ecefff 63%,#d7f4f2);border-radius:26px;padding:clamp(18px,3vw,36px);color:#221950}
+.ez .ezHello{gap:16px;margin-bottom:20px;flex-wrap:nowrap}
+.ezHello img{border-radius:50%;background:white;object-fit:cover}
+.ezHello b{color:#5d47af;font-size:15px}
+.ez h1{font-size:clamp(25px,3.6vw,40px);line-height:1.3;margin:4px 0 0;color:inherit;letter-spacing:normal}
+.ez #ezSearch{background:white;padding:6px;gap:4px;flex-wrap:nowrap;border-radius:17px;box-shadow:0 6px 20px #3428600e}
+.ez #ezQ{background:white;flex:1;min-width:0;padding:10px;border:none;color:#221950;font-size:17px}
+.ez #ezQ::placeholder{color:#696582}
+.ez #ezMic{background:white;color:#523baf;padding:8px;border:none;min-width:42px}
+.ez button.ezPrimary{background:#593bc8;color:white;border:0}
+.ez button.ezPrimary:hover{background:#442ca2}
+.ez #ezExamples{margin-top:12px;gap:6px}
+.ez #ezExamples button{color:#3f3080;background:#ffffffab;border:0;font-size:14px;min-height:36px;padding:7px 12px;border-radius:24px}
+.ez #ezGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin:20px 0}
+.ez #ezGrid button{display:grid;text-align:left;padding:20px;gap:4px;border-radius:20px;box-shadow:0 4px 18px #2e176006}
+.ez #ezGrid span{display:grid;place-items:center;border-radius:14px;width:47px;height:47px;background:#eee9ff;color:#6047c3;margin-bottom:10px}
+.ez #ezGrid button:nth-child(3n+2) span{background:#d6f5eb;color:#007362}
+.ez #ezGrid button:nth-child(3n) span{background:#ffebdc;color:#a6411d}
+.ez #ezGrid button:nth-child(4n) span{background:#e4efff;color:#265bbc}
+.ez #ezGrid svg{width:25px;height:25px}
+.ez #ezGrid strong{font-size:19px;line-height:1.4}
+.ez #ezGrid small,.ezNotice p{font-size:14px;color:var(--mut16)}
+.ez #ezOptions:not(:empty),.ez #ezStatus:not(:empty){margin-top:15px}
+.ezNotice{max-width:690px}
+.ezNotice .ezToolbar{justify-content:space-between}
+.ezNotice form,.ezNotice #ezReview{border:1px solid var(--edge16);background:var(--paper16);border-radius:22px;padding:clamp(16px,3vw,32px)}
+.ez [hidden]{display:none!important}
+.ezFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:20px}
+.ezWide{grid-column:1/-1}
+.ezFields label{font-size:16px;font-weight:600;min-width:0}
+.ezNotice :is(input,select,textarea){display:block;min-width:0;width:100%;background:var(--paper16);color:var(--ink16);border:1px solid var(--mut16);border-radius:11px;padding:10px;min-height:48px;font:inherit;font-size:16px;font-weight:400;margin-top:6px}
+.ezNotice textarea{line-height:1.7;margin-bottom:16px}
+.ezNotice p{margin:15px 0;overflow-wrap:anywhere}
+.ezNotice #ezSummary{font-size:18px;font-weight:700;color:inherit}
+@media(max-width:940px){.ez #ezGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+@media(max-width:600px){
+.ez .ezHero{padding:15px 10px;border-radius:18px}
+.ez .ezHello{gap:10px;margin:0 0 14px 5px}
+.ez #ezGrid button{padding:13px;gap:2px;border-radius:15px}
+.ez #ezGrid strong{font-size:16px}
+.ez #ezGrid span{height:37px;width:37px;border-radius:11px;margin-bottom:6px}
+.ez #ezGrid small{font-size:12px}
+.ez #ezExamples button{font-size:12px;padding:6px 8px}
+.ez #ezSearch button,.ez #ezQ{padding:7px;font-size:16px}
+.ez #ezSearch button{font-size:14px}
+.ezFields{gap:12px}
+.ezNotice :is(input,select){padding:7px}
+.ezToolbar button{min-height:40px;font-size:14px}
+}
+@media(max-width:380px){.ezFields{grid-template-columns:1fr}}
+#ezGuide{padding:14px 18px;background:#edeaff;color:#39277e;border-radius:14px;margin-bottom:14px;line-height:1.6;font-weight:600}
+@media print{#ezGuide{display:none!important}}
