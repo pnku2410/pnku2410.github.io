@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="hi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Vacation Homework PDF · EduRaya</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6fb;color:#152847;font:16px/1.5 system-ui,sans-serif}header,main{max-width:1260px;margin:auto;padding:16px 24px}.row,header{display:flex;gap:10px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}a{color:#284679;text-decoration:none;font-weight:700}main{display:grid;grid-template-columns:1fr 1fr;gap:24px;align-items:start;padding-top:0}form,aside{background:white;border:1px solid #dee4ef;padding:22px;border-radius:20px;min-width:0}aside{position:sticky;top:12px;background:#e8edf5}h1{font-size:25px;margin:0}h2{font-size:18px;margin:16px 0 8px}p{font-size:14px;color:#52637d;margin:5px 0 12px}button,input,select,textarea{font:inherit;border:1px solid #b6c3d5;padding:10px;border-radius:10px;min-height:44px;color:inherit;background:white;min-width:0}input,select,textarea{width:100%;display:block;margin-top:4px;font-weight:400}label{font-size:14px;font-weight:650;min-width:0}textarea{resize:vertical}button{cursor:pointer;font-weight:650;font-size:14px}button:disabled{opacity:.45;cursor:default}.main{background:#2546ad;color:white;border:0;padding:12px 18px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:13px}.wide{grid-column:1/-1}.topic{padding:14px;background:#f2f6fc;border-radius:14px;margin:10px 0}.topic .row label{flex:1}.topic button{align-self:end;color:#9d2c43}.topic textarea{font-size:16px}.actions{margin-top:17px}#pages{justify-content:space-between;margin-bottom:12px}#page{max-width:100%;max-height:73vh;margin:auto;display:block;box-shadow:0 4px 20px #1e34551a}#status{color:#9b2740;white-space:pre-wrap}#print{display:none}#jump{display:none}#bottom{margin-top:12px}button:hover{border-color:#2546ad}button:focus-visible,:is(input,textarea,select):focus{outline:3px solid #9fbfff}label input,select{font-size:16px}
+@media(max-width:850px){main{grid-template-columns:100%;padding:10px}header{padding:12px}form,aside{padding:14px}aside{position:static}#jump{display:inline}#page{max-height:none;width:100%}.grid{gap:9px}input,select{padding:7px}.topic{padding:10px}}
+@media(max-width:355px){.grid{grid-template-columns:100%}}
+@page{size:A4 portrait;margin:0}
+@media print{body{margin:0;background:white}header,main{display:none}#print{display:block}#print img{display:block;width:209.9mm;height:296.8mm;break-after:page}#print img:last-child{break-after:auto}}
+</style>
+<script defer src="pdf-tools.js"></script></head>
+<body>
+<header><a href="./">← EduRaya</a><a href="./?tool=holiday">छुट्टी का नोटिस</a><a id="jump" href="#preview">Preview ↓</a></header>
+<main><form id="editor">
+<h1>Vacation Homework</h1><p>विषय लिखें और हर काम नई लाइन पर डालें। नंबर और पेज अपने आप बनेंगे।</p>
+<div class="grid">
+<label>छुट्टियाँ / Vacation<select id="season"><option value="winter">Winter · सर्दी</option><option value="summer">Summer · गर्मी</option></select></label>
+<label>PDF की भाषा / Headings<select id="language"><option>हिन्दी</option><option>English</option></select></label>
+<label class="wide">विद्यालय / School<input id="school" maxlength="150" placeholder="School name" required></label>
+<label>कक्षा / Class<input id="grade" placeholder="8" maxlength="40" required></label>
+<label>सेक्शन / Section<input id="section" placeholder="A" maxlength="25"></label>
+<label>छुट्टी शुरू / From<input type="date" id="from"></label><label>अंतिम दिन / Through<input type="date" id="to"></label>
+<label>जमा करने की तारीख / Submit by<input type="date" id="due"></label><label>शिक्षक / Teacher<input id="teacher" maxlength="80"></label>
+</div>
+<p>हर तारीख वैकल्पिक है। एक दिन के लिए सिर्फ पहली तारीख भरें।</p>
+<h2>विषय और काम / Subjects</h2>
+<div id="subjects"></div><button id="add" type="button">＋ विषय जोड़ें / Add subject</button>
+<h2>सामान्य निर्देश / Instructions</h2>
+<textarea id="notes" rows="3" placeholder="जैसे, काम अपनी अलग कॉपी में साफ़ लिखावट में करें।"></textarea>
+<p>आपका लिखा हुआ उसी भाषा में रहेगा। PDF में ऊपर चुनी भाषा के शीर्षक लगेंगे।</p>
+<div class="row actions"><button class="main" type="submit">Download PDF</button><button type="button" id="printBtn">Print / Save PDF</button><button type="button" id="resetAll">साफ़ करें</button></div>
+<div role="status" id="status"></div><p id="bottom">इस टैब में ड्राफ्ट रहता है। साझा डिवाइस पर काम के बाद साफ़ करें।</p>
+</form>
+<aside id="preview"><div class="row" id="pages"><button id="prev" aria-label="Previous page">←</button><b id="count">A4 preview</b><button id="next" aria-label="Next page">→</button></div>
+<canvas id="page" width="1588" height="2246" aria-label="A4 homework preview"></canvas>
+</aside></main><div id="print"></div>
+<template id="topic"><div class="topic"><div class="row"><label>विषय / Subject<input maxlength="90" placeholder="Maths / गणित" required></label><button type="button">हटाएं</button></div><textarea aria-label="Homework tasks" rows="5" placeholder="अध्याय 5 के प्रश्न 1 से 10 हल करें।&#10;अपने घर का नक्शा बनाकर कमरों का क्षेत्रफल निकालें।" required></textarea></div></template>
+<script>
+'use strict';
+const $=id=>document.getElementById(id),fields=['season','language','school','grade','section','from','to','due','teacher','notes'],key='eduVacationWork1';
+const read=(storage,k)=>{try{return JSON.parse(storage.getItem(k))}catch{return null}};
+const ev=$('editor'),topics=$('subjects'),statusBox=$('status'),params=new URLSearchParams(location.search);
+const ref=params.get('from')==='notice'?read(sessionStorage,'eduVacationTransfer'):null;
+try{sessionStorage.removeItem('eduVacationTransfer')}catch{}
+function addTopic(title='',tasks=''){
+ const box=$('topic').content.firstElementChild.cloneNode(true);
+ box.querySelector('input').value=title;box.querySelector('textarea').value=tasks;
+ box.querySelector('button').onclick=()=>{
+ if(box.querySelector('textarea').value.trim()&&!confirm('यह विषय और इसका काम हटाएं?'))return;
+ box.remove();if(!topics.children.length)addTopic();changed()
+ };
+ topics.append(box);return box.querySelector('input')
+}
+function values(){
+ const data={};for(const f of fields)data[f]=$(f).value.trim();
+ data.rows=Array.from(topics.children,b=>[b.querySelector('input').value.trim(),b.querySelector('textarea').value.trim()]);
+ return data
+}
+function init(d){
+ ev.reset();topics.replaceChildren();$('school').value=read(localStorage,'ed15:school')||'';
+ $('language').selectedIndex=+(read(localStorage,'ed15:easyLang')==='en');
+ if(d)for(const f of fields)$(f).value=d[f]||'';
+ if(['winter','summer'].includes(params.get('season')))$('season').value=params.get('season');
+ if(ref){$('school').value=ref.school||$('school').value;$('language').selectedIndex=ref.lang||0;
+ if(ref.from){$('from').value=ref.from;$('to').value=ref.to||''}}
+ if(d?.rows?.length)for(const row of d.rows)addTopic(...row);else addTopic()
+}
+init(read(sessionStorage,key));
+if(params.has('season')||ref){
+ try{sessionStorage.setItem(key,JSON.stringify(values()));history.replaceState(null,'',location.pathname)}catch{}
+}
+$('add').onclick=()=>{addTopic().focus();changed()};
+$('resetAll').onclick=()=>{if(confirm('इस टैब का पूरा होमवर्क ड्राफ्ट हटाएं?')){try{sessionStorage.removeItem(key)}catch{}location.replace(location.pathname)}};
+const canvas=$('page'),ctx=canvas.getContext('2d'),W=794,H=1123;
+const font=(size,bold=false)=>(bold?'700 ':'400 ')+size+'px "Noto Sans Devanagari", Arial, sans-serif';
+let pages=[],index=0,delay;
+function wrap(text,width,size,bold=false){
+ ctx.font=font(size,bold);
+ const lines=[];let line='';
+ for(const word of text.trim().split(/\s+/)){
+ const both=line?line+' '+word:word;
+ if(ctx.measureText(both).width<=width){line=both;continue}
+ if(line)lines.push(line);line='';
+ if(ctx.measureText(word).width<=width){line=word;continue}
+ const chunks=Intl.Segmenter?Array.from(new Intl.Segmenter(undefined,{granularity:'grapheme'}).segment(word),x=>x.segment):Array.from(word);
+ for(const c of chunks){if(ctx.measureText(line+c).width>width){lines.push(line);line=''}line+=c}
+ }
+ if(line)lines.push(line);return lines
+}
+function layout(d){
+ const en=d.language==='English',summer=d.season==='summer',L=(hi,eng)=>en?eng:hi;
+ const accent=summer?'#a64313':'#175496',ink='#142d48',pale=summer?'#fff1dc':'#e6f2ff';
+ const title=summer?L('ग्रीष्मकालीन अवकाश गृहकार्य','Summer Vacation Homework'):L('शीतकालीन अवकाश गृहकार्य','Winter Vacation Homework');
+ const stamp=v=>new Date(v+'T12:00:00').toLocaleDateString(en?'en-IN':'hi-IN',{day:'numeric',month:'short',year:'numeric'});
+ const grade=[L('कक्षा','Class')+' '+(d.grade||'_____'),d.section].filter(Boolean).join(' – ');
+ const dates=[d.from?stamp(d.from)+(d.to&&d.to!==d.from?' – '+stamp(d.to):''):'',d.due?L('जमा करें','Submit by')+'  '+stamp(d.due):''].filter(Boolean).join('     •     ');
+ const result=[];let page,y;
+ const text=(t,x,y,size=17,bold=false,color=ink,align='left')=>page.push(c=>{c.fillStyle=color;c.font=font(size,bold);c.textAlign=align;c.fillText(t,x,y)});
+ const rect=(x,y,w,h,color)=>page.push(c=>{c.fillStyle=color;c.fillRect(x,y,w,h)});
+ function fresh(){
+ page=[];result.push(page);y=61;
+ rect(50,31,694,5,accent);
+ for(const l of wrap(d.school||L('विद्यालय का नाम','School name'),688,23,true)){text(l,397,y+6,23,true,ink,'center');y+=30}
+ text(title,397,y+16,29,true,accent,'center');y+=46;
+ for(const l of wrap(grade,680,18,true)){text(l,397,y,18,true,ink,'center');y+=25}
+ if(dates){for(const l of wrap(dates,680,16)){text(l,397,y,16,false,ink,'center');y+=24}}
+ if(result.length===1){
+ rect(50,y,694,41,pale);text(L('नाम','Name')+'  ___________________________',65,y+26,15,true);
+ text(L('अनुक्रमांक','Roll No.')+'  ______________',478,y+26,15,true);y+=55
+ }
+ }
+ fresh();
+ function group(name,lines,numbered){
+ const heading=(cont=false)=>{
+ const words=wrap(name+(cont?L(' (जारी)',' (continued)'):''),660,19,true);
+ const height=words.length*26+16;
+ if(y+height+44>1030)fresh();
+ rect(50,y,694,height,pale);rect(50,y,5,height,accent);
+ words.forEach((l,i)=>text(l,67,y+27+i*26,19,true,accent));y+=height+28
+ };
+ heading();
+ lines.forEach((l,i)=>{
+ const parts=wrap(l,642,17);
+ if(y+Math.min(2,parts.length)*27>1050) {fresh();heading(true)}
+ parts.forEach((part,k)=>{
+ if(y>1030){fresh();heading(true)}
+ if(!k)text(numbered?(i+1)+'.':'•',81,y,16,true,accent,'right');
+ text(part,96,y,17);y+=27
+ });y+=7
+ });y+=5
+ }
+ const split=s=>s.split(/\r?\n/).map(l=>l.trim()).filter(Boolean);
+ if(d.notes)group(L('सामान्य निर्देश','Instructions'),split(d.notes),false);
+ d.rows.forEach(([name,tasks])=>{
+ const clean=split(tasks).map(l=>l.replace(/^(?:[•*-]|(?:Q\.?\s*)?[0-9०-९]+[.)])\s+/i,'')||l);
+ group(name||L('विषय','Subject'),clean.length?clean:[L('यहाँ आपका लिखा गृहकार्य दिखेगा।','Your homework will appear here.')],true)
+ });
+ result.forEach((p,i)=>{
+ page=p;rect(50,1057,694,1,'#aabecf');
+ const teacher=d.teacher?L('शिक्षक','Teacher')+' · '+d.teacher:L('अभिभावक के हस्ताक्षर','Parent signature')+'  __________________';
+ const size=wrap(teacher,536,14,true).length>2?11:14;
+ wrap(teacher,536,size,true).forEach((l,j)=>text(l,50,1077+j*16,size,true,ink));
+ text(L('पृष्ठ','Page')+' '+(i+1)+' / '+result.length,744,1082,14,true,accent,'right')
+ });return result
+}
+function paint(i){
+ ctx.setTransform(2,0,0,2,0,0);ctx.fillStyle='#fff';ctx.fillRect(0,0,W,H);for(const draw of pages[i])draw(ctx)
+}
+function show(i){
+ index=Math.min(pages.length-1,Math.max(0,i));paint(index);$('count').textContent='A4  ·  '+(index+1)+' / '+pages.length;
+ $('prev').disabled=index===0;$('next').disabled=index===pages.length-1
+}
+function refresh(){clearTimeout(delay);pages=layout(values());show(index)}
+function changed(){
+ statusBox.textContent='';$('to').setCustomValidity('');$('from').setCustomValidity('');
+ try{sessionStorage.setItem(key,JSON.stringify(values()))}catch{statusBox.textContent='ड्राफ्ट सेव नहीं हो पाया।'}
+ clearTimeout(delay);delay=setTimeout(refresh,180)
+}
+ev.oninput=changed;ev.onchange=changed;
+$('prev').onclick=()=>show(index-1);$('next').onclick=()=>show(index+1);
+function ready(){
+ const d=values();$('from').setCustomValidity(d.to&&!d.from?'पहली तारीख भरें।':'');
+ $('to').setCustomValidity(d.to&&d.to<d.from?'आखिरी तारीख पहले दिन से छोटी नहीं हो सकती।':'');
+ if(!ev.reportValidity())return false;
+ const empty=Array.from(ev.querySelectorAll('[required]')).find(f=>!f.value.trim());
+ if(empty){empty.focus();statusBox.textContent='खाली जगह की बजाय जानकारी लिखें।';return false}
+ refresh();return true
+}
+async function printPages(){
+ if(!ready())return;
+ const area=$('print');area.replaceChildren();
+ for(let i=0;i<pages.length;i++){paint(i);const img=new Image();img.src=canvas.toDataURL('image/jpeg',.95);area.append(img)}
+ show(index);await Promise.all(Array.from(area.children,img=>img.decode()));window.print()
+}
+window.addEventListener('afterprint',()=>$('print').replaceChildren());
+$('printBtn').onclick=printPages;
+ev.onsubmit=async e=>{
+ e.preventDefault();if(!ready())return;
+ if(!window.lib13){statusBox.textContent='PDF लोड नहीं हुआ। Print / Save PDF से सेव करें।';return}
+ const d=values(),btn=ev.querySelector('.main');btn.disabled=true;statusBox.textContent='PDF तैयार हो रहा है…';
+ try{
+ const pdf=await lib13.PDFDocument.create();pdf.setTitle(d.season+' vacation homework');
+ for(let i=0;i<pages.length;i++){
+ paint(i);const image=await pdf.embedJpg(canvas.toDataURL('image/jpeg',.94));
+ const page=pdf.addPage([595.28,841.89]);page.drawImage(image,{x:0,y:0,width:595.28,height:841.89})
+ }
+ const data=await pdf.save(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([data],{type:'application/pdf'}));
+ a.download=d.season+'-homework-'+d.grade.replace(/[\\/:*?"<>|]/g,'_')+'.pdf';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),60000);statusBox.textContent=''
+ }catch{statusBox.textContent='PDF नहीं बन पाया। Print / Save PDF चुनें।'}
+ finally{btn.disabled=false;show(index)}
+};
+refresh();document.fonts.ready.then(refresh);
+</script></body></html>
