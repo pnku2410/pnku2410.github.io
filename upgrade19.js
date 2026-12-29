@@ -109,7 +109,40 @@ if($('desk16'))dashboard();else if($('edText')){let saved=['edSchool','edTitle',
  if(details)try{sessionStorage.setItem('eduVacationTransfer',JSON.stringify(details));target.searchParams.set('from','notice')}catch{}
  location.href=target.href
  }
+ // Dated Haryana HR Department Schedule I entries, not a live school closure feed.
+ const occasions={
+ '2026-12-21':['गीता जयंती महोत्सव','Gita Jayanti Mahotsav'],
+ '2026-12-25':['क्रिसमस','Christmas'],
+ '2027-01-15':['श्री गुरु गोबिंद सिंह जयंती','Guru Gobind Singh Jayanti'],
+ '2027-01-26':['गणतंत्र दिवस','Republic Day'],
+ '2027-02-11':['बसंत पंचमी एवं सर छोटूराम जयंती','Basant Panchami and Sir Chhotu Ram Jayanti'],
+ '2027-03-10':['ईद-उल-फ़ित्र','Eid al-Fitr'],
+ '2027-03-23':['होली एवं शहीदी दिवस','Holi and Martyrs’ Day'],
+ '2027-04-14':['डॉ. आंबेडकर जयंती एवं बैसाखी','Ambedkar Jayanti and Vaisakhi'],
+ '2027-04-15':['राम नवमी','Ram Navami'],
+ '2027-04-19':['महावीर जयंती','Mahavir Jayanti'],
+ '2027-05-17':['ईद-उल-अज़हा','Eid al-Adha'],
+ '2027-06-07':['महाराणा प्रताप जयंती','Maharana Pratap Jayanti'],
+ '2027-06-18':['संत कबीर जयंती','Sant Kabir Jayanti'],
+ '2027-08-17':['रक्षाबंधन','Raksha Bandhan'],
+ '2027-08-25':['जन्माष्टमी','Janmashtami'],
+ '2027-09-23':['हरियाणा वीर एवं शहीदी दिवस','Haryana Heroes and Martyrs’ Day'],
+ '2027-09-30':['महाराजा अग्रसेन जयंती','Maharaja Agrasen Jayanti'],
+ '2027-10-15':['महर्षि वाल्मीकि जयंती','Maharishi Valmiki Jayanti'],
+ '2027-10-29':['दीपावली','Diwali'],
+ '2027-11-01':['हरियाणा दिवस','Haryana Day']
+ };
+ const winterSource='https://www.amarujala.com/haryana/chandigarh-haryana/winter-break-announced-in-haryana-schools-from-january-1-to-15-chandigarh-haryana-news-c-16-1-pkl1095-1202920-2026-12-21';
+ const hrSource='https://csharyana.gov.in/wp-content/uploads/2026/12/Declaration-of-Holidays.pdf';
+ const schoolSource='https://cdnbbsr.s3waas.gov.in/s3cf2226ddd41b1a2d0ae51dab54d32c36/uploads/2026/12/202612201832498014.pdf';
+ const isWinter=d=>d>='2027-01-01'&&d<='2027-01-15';
+ const holidayWords=/ch+h?u+t+[iey]|छुट|अवकाश|holiday|govt leave|सरकारी छुट्टी/i;
+ function indiaDate(offset=0){
+ const parts=Object.fromEntries(new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date()).map(p=>[p.type,p.value]));
+ return new Date(Date.UTC(+parts.year,+parts.month-1,+parts.day+offset)).toISOString().slice(0,10)
+ }
  function match(q){
+ if(holidayWords.test(q))return 0;
  if(hw.test(q)||season(q)||/vacation|छुटि|chh?ut+iy/.test(q))return 0;
  if(/application|आवेदन|अर्जी/.test(q))return 8;
  if(/background|बैकग्राउंड/.test(q))return 11;
@@ -192,8 +225,8 @@ if($('desk16'))dashboard();else if($('edText')){let saved=['edSchool','edTitle',
  }
  };
  function notice(q,draft=null,host=app){
- const holiday=/holiday|vacation|छुट|अवकाश|ch+h?ut+i/.test(q);
- const tomorrow=/\b(kal|tomorrow)\b|कल/.test(q),today=/\b(today|aaj)\b|आज/.test(q);
+ const holiday=holidayWords.test(q)||/vacation/.test(q);
+ const tomorrow=/\b(kal|tomorrow)\b|कल/.test(q),today=/\b(today|aaj|aj)\b|आज/.test(q);
  // School dates follow IST, including during the UTC date rollover.
  const india=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
  const parts=Object.fromEntries(india.map(p=>[p.type,p.value]));
@@ -217,18 +250,25 @@ if($('desk16'))dashboard();else if($('edText')){let saved=['edSchool','edTitle',
  <label><span id="ezFrom"></span><input type="date" id="ezDate" required></label>
  <label id="ezEndBox">${L('आखिरी छुट्टी (तक)','Last holiday (through)')}<input type="date" id="ezEnd"></label>
  <label id="ezReopenBox" class="ezWide">${L('स्कूल दोबारा खुलेगा (वैकल्पिक)','School reopens (optional)')}<input type="date" id="ezReopen"></label>
+ <div class="ezWide" id="hrCalendar" hidden style="padding:12px;border:1px solid var(--edge16);border-radius:14px">
+ <strong>${L('हरियाणा · छुट्टी का ड्राफ्ट','Haryana · Holiday draft')}</strong>
+ <div class="ezRow" style="margin:10px 0"><button type="button" id="hrToday">${L('आज','Today')}</button><button type="button" id="hrTomorrow">${L('कल','Tomorrow')}</button></div>
+ <select id="hrPick" aria-label="Haryana holiday"><option value="">${L('सूची से छुट्टी चुनें','Choose a holiday')}</option></select>
+ <p role="status" id="hrStatus"></p>
+ <button type="button" id="hrBreak">${L('शीतकालीन अवकाश · 1–15 जनवरी 2027','Winter break · 1–15 Jan 2027')}</button>
+ </div>
  <label id="ezTimeBox">${L('समय (IST)','Time (IST)')}<input type="time" id="ezTime"></label>
  <label class="ezWide"><span id="ezWhere"></span><input id="ezPlace" maxlength="75"></label>
  </div><p id="ezHint" role="status"></p>
  <button class="ezPrimary">${L('संदेश देखें','Review message')} →</button></form>
- <section id="ezReview" hidden><h2>${L('भेजने से पहले जाँचें','Check before sharing')}</h2><p id="ezSummary"></p>
+ <section id="ezReview" hidden><h2>${L('भेजने से पहले जाँचें','Check before sharing')}</h2><p id="ezSummary"></p><p id="hrReview" hidden></p>
  <textarea rows="6" id="ezBody" aria-label="${L('संदेश बदलें','Edit message')}"></textarea>
  <div class="ezRow" id="ezActions"></div><p role="status" id="ezFeedback"></p></section></section>`;
  window.scrollTo(0,0);
  $('ezBack').onclick=()=>host===app?dashboard():host.remove();if(host!==app)$('ezBack').textContent=L('बंद करें','Close');$('ezClassic').onclick=()=>edNotice();
  $('ezType').selectedIndex=season(q)==='winter'?2:season(q)==='summer'?3:holiday?1:0;
  $('ezLength').value=season(q)?'range':'one';$('ezOut').selectedIndex=/english|अंग्रेजी/.test(q)?1:/hindi|हिंदी/.test(q)?0:+en;
- $('ezSchool').value=school16();if(today||tomorrow)$('ezDate').value=when;
+ $('ezSchool').value=school16();if(today||tomorrow||holiday&&!season(q))$('ezDate').value=when;
  if(m)$('ezTime').value=pad(hour)+':'+(m[2]||'00');
  const info=document.createElement('p');
  info.textContent=L('इस टैब में आखिरी ड्राफ्ट रहता है। होम से हटा सकते हैं।','The latest draft stays in this tab. Clear it from Home.');
@@ -243,13 +283,52 @@ if($('desk16'))dashboard();else if($('edText')){let saved=['edSchool','edTitle',
  $('ezReopen').setCustomValidity(invalid);
  $('ezHint').textContent=errors||invalid||($('ezType').selectedIndex?(first&&last?L('कुल दिन','Total days')+' · '+(1+(Date.parse(last)-Date.parse(first))/86400000):L('आखिरी तारीख भी छुट्टी में शामिल है।','The last date is included.')):hint?L('सुबह या शाम का समय जाँच लें।','Check AM or PM before continuing.'):L('तारीख और समय जाँच लें।','Please verify the date and time.'));
  }
+ let autoReason='';
+ const calendar=$('hrCalendar'),message=$('hrStatus'),reason=$('ezPlace');
+ const occasionName=()=>occasions[$('ezDate').value]?.[$('ezOut').selectedIndex]||'';
+ function syncReason(){
+ if(reason.value===autoReason)reason.value='';
+ autoReason='';
+ const day=$('ezDate').value;
+ calendar.hidden=$('ezType').selectedIndex!==1||ranged();
+ if(calendar.hidden)return;
+ const title=occasionName(),school=day==='2026-12-21',available=day>='2026-12-21'&&day<='2027-12-31';
+ if(title&&!reason.value){autoReason=title;reason.value=title}
+ const summary=title?title+' · '+(school?L('स्कूल शिक्षा विभाग का आदेश','School Education order'):L('सरकारी कार्यालयों की सूची। अपने स्कूल का आदेश जाँचें।','Public office calendar. Check your school circular.')):
+ !day?L('तारीख चुनें।','Pick a date.'):isWinter(day)?L('शीतकालीन अवकाश का विकल्प नीचे है।','See the winter break option below.'):
+ available?L('इस तारीख पर सूची में कोई नामित छुट्टी नहीं मिली। स्थानीय आदेश जाँचें।','No named holiday listed for this date. Check local orders.'):L('इस तारीख के लिए कैलेंडर उपलब्ध नहीं है।','Calendar unavailable for this date.');
+ message.textContent=summary;
+ if(day&&available){
+ const a=document.createElement('a');a.href=school?schoolSource:day.startsWith('2026')?'https://csharyana.gov.in/WriteReadData/Instructions/Human-Resources-I/15689.pdf':hrSource;
+ a.target='_blank';a.rel='noopener';a.textContent=L(' सूची देखें',' View source');a.style.color='inherit';message.append(a)
+ }
+ $('hrPick').value=title?day:'';
+ }
+ function choose(d,preview){
+ $('ezType').selectedIndex=1;$('ezLength').value='one';$('ezDate').value=d;
+ reason.value='';$('ezReopen').value='';update();save();
+ if(preview&&occasionName())form.requestSubmit()
+ }
+ $('hrToday').onclick=()=>choose(indiaDate(),true);
+ $('hrTomorrow').onclick=()=>choose(indiaDate(1),true);
+ for(const [d,n] of Object.entries(occasions).sort()){
+ const dateText=new Date(d+'T12:00:00').toLocaleDateString(en?'en-IN':'hi-IN',{day:'numeric',month:'short',year:'numeric'});
+ $('hrPick').add(new Option(dateText+' · '+n[+en],d))
+ }
+ $('hrPick').onchange=e=>{if(e.target.value)choose(e.target.value,true)};
+ $('hrBreak').hidden=indiaDate()>'2027-01-15';
+ $('hrBreak').onclick=()=>{
+ $('ezType').selectedIndex=2;$('ezLength').value='range';$('ezDate').value='2027-01-01';$('ezEnd').value='2027-01-15';$('ezReopen').value='2027-01-16';reason.value='';update();form.requestSubmit()
+ };
+ $('ezOut').onchange=syncReason;
+ $('ezDate').addEventListener('input',syncReason);
  const update=()=>{
  const h=$('ezType').selectedIndex;
  $('ezLengthBox').hidden=$('ezReopenBox').hidden=!h;
  $('ezEndBox').hidden=!ranged();$('ezEnd').required=ranged();
  $('ezEnd').disabled=!ranged();$('ezReopen').disabled=!h;
  $('ezFrom').textContent=ranged()?L('पहली छुट्टी (से)','First holiday (from)'):L('तारीख (IST)','Date (IST)');
- validateDates();
+ syncReason();validateDates();
  $('ezTimeBox').hidden=!!h;$('ezTime').required=!h;
  $('ezWhere').textContent=h?L('कारण (वैकल्पिक)','Reason (optional)'):L('स्थान (वैकल्पिक)','Venue (optional)');
  };
@@ -278,9 +357,18 @@ if($('desk16'))dashboard();else if($('edText')){let saved=['edSchool','edTitle',
  const reopen=h&&$('ezReopen').value?(eng?' School will reopen on '+format('ezReopen')+'.':' विद्यालय '+format('ezReopen')+' को पुनः खुलेगा।'):'';
  const why=[h>1?(eng?title.toLowerCase():title):'',where].filter(Boolean).join(' – ');
  const msg=eng?'Dear parents,\n'+(h?'The school will remain closed '+duration+(why?' ('+why+')':'')+'.'+reopen:'Please join us for a parent–teacher meeting on '+day+' at '+time+(where?' at '+where:'')+' to discuss your child’s progress.')+'\nThank you.':
- 'प्रिय अभिभावकों,\n'+(h?duration+' '+(why?why+' के कारण ':'')+'विद्यालय बंद रहेगा।'+reopen:day+' को '+time+' '+(where?where+' में ':'')+'अभिभावक–शिक्षक बैठक होगी। कृपया अपने बच्चे की प्रगति पर चर्चा के लिए समय पर आएँ।')+'\nधन्यवाद।';
+ 'प्रिय अभिभावकों,\n'+(h?duration+' '+(why?why+(h===1&&where===occasionName()&&!/शहीदी|शहीद/.test(where)?' के उपलक्ष्य में ':' के कारण '):'')+'विद्यालय बंद रहेगा।'+reopen:day+' को '+time+' '+(where?where+' में ':'')+'अभिभावक–शिक्षक बैठक होगी। कृपया अपने बच्चे की प्रगति पर चर्चा के लिए समय पर आएँ।')+'\nधन्यवाद।';
  form.hidden=true;review.hidden=false;body.value=msg;feedback.textContent='';
  $('ezSummary').textContent=[school,title].filter(Boolean).join(' · ');
+ const schoolBreak=h===2&&$('ezDate').value==='2027-01-01'&&ranged()&&$('ezEnd').value==='2027-01-15';
+ const warning=$('hrReview');warning.hidden=!h;
+ if(h){
+ warning.textContent=L('प्रिंट या शेयर करने से पहले स्कूल का आदेश जाँचें।','Confirm the school circular before printing or sharing.');
+ if(schoolBreak||h===1&&!ranged()&&occasionName()){
+ const a=document.createElement('a');a.textContent=schoolBreak?L(' अवकाश की रिपोर्ट',' Winter break report'):L(' स्रोत',' Source');
+ a.href=schoolBreak?winterSource:message.querySelector('a')?.href||hrSource;a.rel='noopener';a.target='_blank';a.style.color='inherit';warning.append(a)
+ }
+ }
  const full=()=>[school,title,body.value.trim()].filter(Boolean).join('\n\n');
  const valid=()=>{if(body.value.trim())return true;feedback.textContent=L('पहले संदेश लिखें।','Enter a message first.');body.focus();return false};
  const move=print=>{
@@ -306,8 +394,9 @@ if($('desk16'))dashboard();else if($('edText')){let saved=['edSchool','edTitle',
  form.addEventListener('input',save);form.addEventListener('change',save);body.oninput=save;
  if([6,fields.length].includes(draft?.values?.length)){
  draft.values.forEach((v,i)=>{const field=$(fields[i]);if(field.tagName==='SELECT'&&typeof v==='number')field.selectedIndex=v;else if(i===0)field.selectedIndex=v==='PTM'?0:1;else field.value=v});update();
+ if($('ezType').selectedIndex===1&&reason.value===occasionName())autoReason=reason.value;
  if(draft.message!=null&&form.checkValidity()){form.requestSubmit();body.value=draft.message;save()}
- }
+ }else if(holiday&&!season(q)&&occasionName()&&host===app&&q!=='holiday hindi'&&q!=='holiday english')form.requestSubmit();
  }
  // Keep the editor controls intact and show short, contextual instructions once per view.
  const help=[
@@ -403,6 +492,7 @@ home:'अपनी कक्षा या परीक्षा चुनकर 
  const words=digits(q.trim());if(!words)return null;
  const exact=all.find(c=>c.title.toLowerCase()===words);
  if(exact)return exact;
+ if(holidayWords.test(words))return by('0');
  const special=all.find(c=>c.run&&[c.title,items13[+c.key.slice(1)][0]].some(t=>t.length>3&&words.includes(t.toLowerCase())));
  if(special)return special;
  if(/attendance|hazri|hajri|हाजिरी|उपस्थिति/.test(words))return all.find(c=>c.keywords.includes('hazri'));
@@ -450,7 +540,7 @@ home:'अपनी कक्षा या परीक्षा चुनकर 
  function inlineNotice(q,draft=null){
  feed.querySelector('.wcNotice')?.remove();
  const card=el('div','wcNotice');feed.append(card);notice(q,draft,card);
- if(!draft&&$('ezLength').value!=='range'&&$('ezDate').value&&($('ezType').selectedIndex||$('ezTime').value&&/subah|सुबह|शाम|दोपहर|shaam|sham|morning|evening|am\b|pm\b/.test(q)))$('ezForm').requestSubmit();
+ if(!draft&&$('ezLength').value!=='range'&&$('ezDate').value&&(($('ezType').selectedIndex===1&&$('hrPick').value)||$('ezTime').value&&/subah|सुबह|शाम|दोपहर|shaam|sham|morning|evening|am\b|pm\b/.test(q)))$('ezForm').requestSubmit();
  feed.scrollTop=feed.scrollHeight
  }
  function reply(c,q){
@@ -503,7 +593,7 @@ home:'अपनी कक्षा या परीक्षा चुनकर 
  const found=identify(text)|| (selected!=='raya'?by(selected):null);
  const m={text,key:found?.key};log.set(selected,[...(log.get(selected)||[]),m].slice(-10));
  pending.delete(selected);input.value='';show(m);
- if(found?.i===0&&!hw.test(digits(text))&&/कल|आज|tomorrow|today|\b(kal|aaj)\b/i.test(text))inlineNotice(digits(text));
+ if(found?.i===0&&!hw.test(digits(text))&&(holidayWords.test(text)||/कल|आज|tomorrow|today|\b(kal|aaj)\b/i.test(text)))inlineNotice(digits(text));
  feed.scrollTop=feed.scrollHeight
  };
  const Voice=window.SpeechRecognition||window.webkitSpeechRecognition;
