@@ -1,0 +1,65 @@
+{
+  "label": "Starter inspiration (not verified trends)",
+  "prompts": [
+    {
+      "title": "Cinematic documentary",
+      "description": "Cinematic documentary style में creative photo बनाएं।",
+      "prompt": "Create an original Cinematic documentary image using my uploaded photo. Preserve identity and natural proportions. Use coordinated lighting, age-appropriate styling and a 2:3 composition.",
+      "sources": []
+    },
+    {
+      "title": "Paper miniature world",
+      "description": "Paper miniature world style में creative photo बनाएं।",
+      "prompt": "Create an original Paper miniature world image using my uploaded photo. Preserve identity and natural proportions. Use coordinated lighting, age-appropriate styling and a 2:3 composition.",
+      "sources": []
+    },
+    {
+      "title": "Vintage postcard",
+      "description": "Vintage postcard style में creative photo बनाएं।",
+      "prompt": "Create an original Vintage postcard image using my uploaded photo. Preserve identity and natural proportions. Use coordinated lighting, age-appropriate styling and a 2:3 composition.",
+      "sources": []
+    },
+    {
+      "title": "Watercolor portrait",
+      "description": "Watercolor portrait style में creative photo बनाएं।",
+      "prompt": "Create an original Watercolor portrait image using my uploaded photo. Preserve identity and natural proportions. Use coordinated lighting, age-appropriate styling and a 2:3 composition.",
+      "sources": []
+    },
+    {
+      "title": "Clay art",
+      "description": "Clay art style में creative photo बनाएं।",
+      "prompt": "Create an original Clay art image using my uploaded photo. Preserve identity and natural proportions. Use coordinated lighting, age-appropriate styling and a 2:3 composition.",
+      "sources": []
+    },
+    {
+      "title": "Golden hour portrait",
+      "description": "Golden hour portrait style में creative photo बनाएं।",
+      "prompt": "Create an original Golden hour portrait image using my uploaded photo. Preserve identity and natural proportions. Use coordinated lighting, age-appropriate styling and a 2:3 composition.",
+      "sources": []
+    },
+    {
+      "title": "Graphic novel",
+      "description": "Graphic novel style में creative photo बनाएं।",
+      "prompt": "Create an original Graphic novel image using my uploaded photo. Preserve identity and natural proportions. Use coordinated lighting, age-appropriate styling and a 2:3 composition.",
+      "sources": []
+    },
+    {
+      "title": "Botanical portrait",
+      "description": "Botanical portrait style में creative photo बनाएं।",
+      "prompt": "Create an original Botanical portrait image using my uploaded photo. Preserve identity and natural proportions. Use coordinated lighting, age-appropriate styling and a 2:3 composition.",
+      "sources": []
+    },
+    {
+      "title": "Retro film",
+      "description": "Retro film style में creative photo बनाएं।",
+      "prompt": "Create an original Retro film image using my uploaded photo. Preserve identity and natural proportions. Use coordinated lighting, age-appropriate styling and a 2:3 composition.",
+      "sources": []
+    },
+    {
+      "title": "Winter lights",
+      "description": "Winter lights style में creative photo बनाएं।",
+      "prompt": "Create an original Winter lights image using my uploaded photo. Preserve identity and natural proportions. Use coordinated lighting, age-appropriate styling and a 2:3 composition.",
+      "sources": []
+    }
+  ]
+}
