@@ -27,23 +27,24 @@
 <h2>सामान्य निर्देश / Instructions</h2>
 <textarea id="notes" rows="3" placeholder="जैसे, काम अपनी अलग कॉपी में साफ़ लिखावट में करें।"></textarea>
 <p>आपका लिखा हुआ उसी भाषा में रहेगा। PDF में ऊपर चुनी भाषा के शीर्षक लगेंगे।</p>
-<div class="row actions"><button class="main" type="submit">Download PDF</button><button type="button" id="printBtn">Print / Save PDF</button><button type="button" id="resetAll">साफ़ करें</button></div>
+<h2>WhatsApp preview</h2><div id="wa" style="white-space:pre-wrap;overflow-wrap:anywhere;background:#e5f9ec;color:#10382a;padding:16px;border-radius:14px"></div>
+<div class="row"><button id="copyWa" type="button">Copy WhatsApp</button><button id="shareWa" type="button">Share on WhatsApp</button></div><br><div class="row actions"><button class="main" type="submit">Download PDF</button><button type="button" id="printBtn">Print / Save PDF</button><button type="button" id="resetAll">साफ़ करें</button></div>
 <div role="status" id="status"></div><p id="bottom">इस टैब में ड्राफ्ट रहता है। साझा डिवाइस पर काम के बाद साफ़ करें।</p>
 </form>
 <aside id="preview"><div class="row" id="pages"><button id="prev" aria-label="Previous page">←</button><b id="count">A4 preview</b><button id="next" aria-label="Next page">→</button></div>
 <canvas id="page" width="1588" height="2246" aria-label="A4 homework preview"></canvas>
 </aside></main><div id="print"></div>
-<template id="topic"><div class="topic"><div class="row"><label>विषय / Subject<input maxlength="90" placeholder="Maths / गणित" required></label><button type="button">हटाएं</button></div><textarea aria-label="Homework tasks" rows="5" placeholder="अध्याय 5 के प्रश्न 1 से 10 हल करें।&#10;अपने घर का नक्शा बनाकर कमरों का क्षेत्रफल निकालें।" required></textarea></div></template>
+<template id="topic"><div class="topic"><div class="row"><label>विषय / Subject<input maxlength="90" placeholder="Maths / गणित" required></label><button type="button">हटाएं</button></div><label>WhatsApp emoji<select><option value="auto">Auto · विषय के अनुसार</option><option value="none">No emoji</option><option>📐</option><option>🔬</option><option>📖</option><option>📚</option><option>🌍</option><option>🌱</option><option>📝</option><option>💻</option><option>🎨</option><option>🏆</option><option>🎵</option><option>📌</option></select></label><textarea aria-label="Homework tasks" rows="5" placeholder="अध्याय 5 के प्रश्न 1 से 10 हल करें।&#10;अपने घर का नक्शा बनाकर कमरों का क्षेत्रफल निकालें।" required></textarea></div></template>
 <script>
 'use strict';
-const $=id=>document.getElementById(id),fields=['season','language','school','grade','section','from','to','due','teacher','notes'],key='eduVacationWork1';
+const $=id=>document.getElementById(id),fields=['season','language','school','grade','section','from','to','due','teacher','notes'],daily=new URLSearchParams(location.search).get('season')==='daily',key=daily?'eduDailyWork1':'eduVacationWork1';
 const read=(storage,k)=>{try{return JSON.parse(storage.getItem(k))}catch{return null}};
 const ev=$('editor'),topics=$('subjects'),statusBox=$('status'),params=new URLSearchParams(location.search);
 const ref=params.get('from')==='notice'?read(sessionStorage,'eduVacationTransfer'):null;
 try{sessionStorage.removeItem('eduVacationTransfer')}catch{}
-function addTopic(title='',tasks=''){
+function addTopic(title='',tasks='',emoji='auto'){
  const box=$('topic').content.firstElementChild.cloneNode(true);
- box.querySelector('input').value=title;box.querySelector('textarea').value=tasks;
+ box.querySelector('select').value=emoji;box.querySelector('input').value=title;box.querySelector('textarea').value=tasks;
  box.querySelector('button').onclick=()=>{
  if(box.querySelector('textarea').value.trim()&&!confirm('यह विषय और इसका काम हटाएं?'))return;
  box.remove();if(!topics.children.length)addTopic();changed()
@@ -52,7 +53,7 @@ function addTopic(title='',tasks=''){
 }
 function values(){
  const data={};for(const f of fields)data[f]=$(f).value.trim();
- data.rows=Array.from(topics.children,b=>[b.querySelector('input').value.trim(),b.querySelector('textarea').value.trim()]);
+ data.rows=Array.from(topics.children,b=>[b.querySelector('input').value.trim(),b.querySelector('textarea').value.trim(),b.querySelector('select').value]);
  return data
 }
 function init(d){
@@ -64,12 +65,21 @@ function init(d){
  if(ref.from){$('from').value=ref.from;$('to').value=ref.to||''}}
  if(d?.rows?.length)for(const row of d.rows)addTopic(...row);else addTopic()
 }
+const modeLink=document.createElement('a');
+modeLink.href=daily?'vacation-homework.html':'?season=daily';modeLink.textContent=daily?'Winter / Summer Homework →':'Daily Homework →';ev.querySelector('h1').after(modeLink);
+if(daily){
+ document.title=ev.querySelector('h1').textContent='Daily Homework';
+ $('season').replaceChildren(new Option('Daily','daily'));$('season').parentElement.style.display='none';
+ $('to').parentElement.style.display='none';$('from').parentElement.firstChild.data='दिनांक / Date';
+ ev.querySelector('.grid+p').hidden=true
+}
 init(read(sessionStorage,key));
-if(params.has('season')||ref){
+if(daily&&!read(sessionStorage,key))$('from').value=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Kolkata'});
+if(!daily&&(params.has('season')||ref)){
  try{sessionStorage.setItem(key,JSON.stringify(values()));history.replaceState(null,'',location.pathname)}catch{}
 }
 $('add').onclick=()=>{addTopic().focus();changed()};
-$('resetAll').onclick=()=>{if(confirm('इस टैब का पूरा होमवर्क ड्राफ्ट हटाएं?')){try{sessionStorage.removeItem(key)}catch{}location.replace(location.pathname)}};
+$('resetAll').onclick=()=>{if(confirm('इस टैब का पूरा होमवर्क ड्राफ्ट हटाएं?')){try{sessionStorage.removeItem(key)}catch{}location.reload()}};
 const canvas=$('page'),ctx=canvas.getContext('2d'),W=794,H=1123;
 const font=(size,bold=false)=>(bold?'700 ':'400 ')+size+'px "Noto Sans Devanagari", Arial, sans-serif';
 let pages=[],index=0,delay;
@@ -89,7 +99,7 @@ function wrap(text,width,size,bold=false){
 function layout(d){
  const en=d.language==='English',summer=d.season==='summer',L=(hi,eng)=>en?eng:hi;
  const accent=summer?'#a64313':'#175496',ink='#142d48',pale=summer?'#fff1dc':'#e6f2ff';
- const title=summer?L('ग्रीष्मकालीन अवकाश गृहकार्य','Summer Vacation Homework'):L('शीतकालीन अवकाश गृहकार्य','Winter Vacation Homework');
+ const title=daily?L('दैनिक गृहकार्य','Daily Homework'):summer?L('ग्रीष्मकालीन अवकाश गृहकार्य','Summer Vacation Homework'):L('शीतकालीन अवकाश गृहकार्य','Winter Vacation Homework');
  const stamp=v=>new Date(v+'T12:00:00').toLocaleDateString(en?'en-IN':'hi-IN',{day:'numeric',month:'short',year:'numeric'});
  const grade=[L('कक्षा','Class')+' '+(d.grade||'_____'),d.section].filter(Boolean).join(' – ');
  const dates=[d.from?stamp(d.from)+(d.to&&d.to!==d.from?' – '+stamp(d.to):''):'',d.due?L('जमा करें','Submit by')+'  '+stamp(d.due):''].filter(Boolean).join('     •     ');
@@ -149,7 +159,24 @@ function show(i){
  index=Math.min(pages.length-1,Math.max(0,i));paint(index);$('count').textContent='A4  ·  '+(index+1)+' / '+pages.length;
  $('prev').disabled=index===0;$('next').disabled=index===pages.length-1
 }
-function refresh(){clearTimeout(delay);pages=layout(values());show(index)}
+
+function message(){
+ const d=values(),en=d.language==='English';
+ const bold=t=>t.split(/(\*[^*\n]+\*)/g).map((v,i)=>i%2?v:v.replace(/\b(test|revision|revise|important|learn|tomorrow)\b/gi,'*$1*')).join('');
+ const icon=(n,m)=>m==='none'?'':m!=='auto'?m:/math|गणित/i.test(n)?'📐':/sst|social|भूगोल|सामाजिक/i.test(n)?'🌍':/science|विज्ञान/i.test(n)?'🔬':/evs|पर्यावरण/i.test(n)?'🌱':/computer|कंप्यूटर/i.test(n)?'💻':/art|कला/i.test(n)?'🎨':/english|अंग्रेजी/i.test(n)?'📖':/हिंदी|हिन्दी|hindi/i.test(n)?'📝':'📚';
+ const fmt=x=>x.split('-').reverse().join('/');
+ return [d.school&&'*'+d.school+'*','*'+(daily?(en?'Daily Homework':'दैनिक गृहकार्य'):en?(d.season==='summer'?'Summer':'Winter')+' Vacation Homework':(d.season==='summer'?'ग्रीष्मकालीन':'शीतकालीन')+' अवकाश गृहकार्य')+'*',d.grade&&(en?'Class ':'कक्षा ')+[d.grade,d.section].filter(Boolean).join('–'),[d.from,d.to].filter(Boolean).map(fmt).join(' – '),d.due&&(en?'Submit by ':'जमा करें ')+fmt(d.due),...d.rows.map(([n,t,m])=>n||t?'\n'+[icon(n,m),'*'+(n||'Subject')+'*'].filter(Boolean).join(' ')+'\n'+bold(t):''),d.notes&&'\n'+bold(d.notes),d.teacher].filter(Boolean).join('\n')
+}
+function waPreview(){
+ $('wa').replaceChildren(...message().split(/\*([^*\n]+)\*/).map((v,i)=>{const el=document.createElement(i%2?'strong':'span');el.textContent=v;return el}))
+}
+$('copyWa').onclick=async()=>{
+ if(!ready())return;
+ try{await navigator.clipboard.writeText(message());statusBox.textContent='Copied ✓'}
+ catch{const field=document.createElement('textarea');field.value=message();$('wa').after(field);field.select();if(document.execCommand('copy')){field.remove();statusBox.textContent='Copied ✓'}else statusBox.textContent='Select text and copy'}
+};
+$('shareWa').onclick=()=>{if(ready()){const link='https://wa.me/?text='+encodeURIComponent(message());if(link.length>7800){statusBox.textContent='लंबे संदेश के लिए Copy WhatsApp चुनें।';return}window.open(link,'_blank','noopener,noreferrer')}};
+function refresh(){waPreview();clearTimeout(delay);pages=layout(values());show(index)}
 function changed(){
  statusBox.textContent='';$('to').setCustomValidity('');$('from').setCustomValidity('');
  try{sessionStorage.setItem(key,JSON.stringify(values()))}catch{statusBox.textContent='ड्राफ्ट सेव नहीं हो पाया।'}
@@ -178,7 +205,7 @@ ev.onsubmit=async e=>{
  if(!window.lib13){statusBox.textContent='PDF लोड नहीं हुआ। Print / Save PDF से सेव करें।';return}
  const d=values(),btn=ev.querySelector('.main');btn.disabled=true;statusBox.textContent='PDF तैयार हो रहा है…';
  try{
- const pdf=await lib13.PDFDocument.create();pdf.setTitle(d.season+' vacation homework');
+ const pdf=await lib13.PDFDocument.create();pdf.setTitle(d.season+' homework');
  for(let i=0;i<pages.length;i++){
  paint(i);const image=await pdf.embedJpg(canvas.toDataURL('image/jpeg',.94));
  const page=pdf.addPage([595.28,841.89]);page.drawImage(image,{x:0,y:0,width:595.28,height:841.89})
