@@ -1,0 +1,23 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>EduRaya · School tools</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;max-width:1180px;padding:24px;background:#eff0ff;color:#1a2046;font:16px/1.55 system-ui}a{color:inherit;text-decoration:none}nav{display:flex;gap:15px;flex-wrap:wrap}main{display:grid;grid-template-columns:2fr 3fr;gap:22px;align-items:start}section,article{background:white;padding:clamp(16px,3vw,40px);border-radius:22px}article{color:#141429;overflow-wrap:anywhere;white-space:pre-wrap}h2{margin:0;font-size:26px}h3{font-size:15px;text-transform:uppercase;letter-spacing:1px;border-bottom:1px solid;margin:22px 0 6px;break-after:avoid}label{display:block;font-weight:600;margin-bottom:12px}textarea,input,button{font:inherit;padding:10px;border:1px solid #ccd0eb;border-radius:10px;width:100%}button{background:#523acc;color:white;cursor:pointer;width:auto}p{margin:0}small{display:block;margin:14px 0} @media(prefers-color-scheme:dark){body{background:#10102c;color:white}section{background:#212249}}@media(max-width:760px){main{display:block}article{margin-top:16px}body{padding:14px}}@page{size:A4;margin:17mm}@media print{nav,h1,section{display:none}body,article{background:white;color:black;margin:0;padding:0;font-size:11pt}main{display:block}}
+</style>
+<nav><a href="./">← EduRaya</a><a href="#assembly">Assembly</a><a href="#cv">Resume</a></nav><h1></h1><main><section><div id="fields"></div><button id="copy">Copy text</button> <button onclick="print()">Print / Save PDF</button><small aria-live="polite">Preview below or alongside · Only filled fields print. Edits last until you leave this page.</small></section><article></article></main>
+<script>
+const $=s=>document.querySelector(s),drafts={};
+function draw(){
+ const cv=location.hash==='#cv',title=cv?'Teacher Resume':'Morning Assembly';
+ document.title=$('h1').textContent=title;
+ const fields=cv?['Name / नाम','Subject & role','Contact / संपर्क','Profile','Teaching experience','Qualifications','Skills & languages','Achievements']:['School / विद्यालय','Date · Class · Anchor','Welcome','Prayer / प्रार्थना','Thought of the day','News / समाचार','Quiz','Announcements','Closing'];
+ const values=drafts[title]??=cv?[]:['','','Good morning, respected teachers and dear students. Let us begin our assembly.','Please join us in the school prayer.','A little practice every day turns a difficult task into a familiar one.','','Which number is both a square and a cube between 1 and 100?\nAnswer — 64.','','Thank you. Have a wonderful day!'];
+ function render(){
+ const page=$('article');page.replaceChildren();
+ function line(tag,value){let n=document.createElement(tag);n.textContent=value;page.append(n)}
+ line('h2',values[0]?.trim()||title);if(!cv&&values[0]?.trim())line('p',title);
+ fields.forEach((field,i)=>{if(i&&values[i]?.trim()){if(i>1)line('h3',field);line('p',values[i])}})
+ }
+ $('#fields').replaceChildren();fields.forEach((f,i)=>{let label=document.createElement('label'),input=document.createElement(i<2?'input':'textarea');label.textContent=f;input.value=values[i]||'';input.oninput=()=>{values[i]=input.value;render()};label.append(input);$('#fields').append(label)});render()
+}
+$('#copy').onclick=async()=>{try{await navigator.clipboard.writeText($('article').innerText);$('small').textContent='Copied ✓'}catch{getSelection().selectAllChildren($('article'));$('small').textContent='Use Copy on the selected text.'}};
+onhashchange=draw;draw()
+</script></html>
