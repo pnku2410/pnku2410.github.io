@@ -197,6 +197,7 @@ if($('desk16'))dashboard();else if($('edText')){let saved=['edSchool','edTitle',
  const q=digits(input.value.trim()),i=match(q);
  opts.replaceChildren();status.textContent='';
  if(!q){input.focus();return}
+ if(/\b(slc|cea|tc|letterhead|bonafide)\b|fee structure|लेटरहेड|भत्ता|प्रमाणपत्र/i.test(q)){location.href='letterhead.html';return}
  if(i>=0)return go(i,q);
  lookup13(input.value)
  }
@@ -755,6 +756,14 @@ home:'अपनी कक्षा या परीक्षा चुनकर 
  $('ezSchool').value=school
  };
  if($('edText'))addVacationOptions();
+ const officeLink=document.createElement('a');officeLink.href='letterhead.html';officeLink.className='noPrint officeLink';officeLink.textContent='SLC · '+L('लेटरहेड','Letterhead');
+ const officeStyle=document.createElement('style');officeStyle.textContent='.officeLink{display:inline-block;background:#09665b;color:white!important;text-decoration:none;border-radius:10px;padding:8px 10px;font:600 13px system-ui;white-space:nowrap}@media(max-width:650px){.v9headerRight .officeLink{font-size:11px;padding:6px}}@media(max-width:445px){header .v9brand{font-size:0!important}.v9headerRight{gap:3px!important}header #install15{font-size:11px!important;padding:5px!important}}.wcHead strong{font-size:18px}.wcHead .officeLink{font-size:11px;padding:6px}@media print{.officeLink{display:none!important}}';document.head.append(officeStyle);
+ document.querySelector(".v9brand")?.setAttribute("aria-label","EduRaya");document.querySelector(".v9headerRight")?.prepend(officeLink);
+ function addLinks(){for(const id of ['formL','ezForm','edText','wcModes']){
+ const host=$(id);if(!host||host.dataset.office)continue;
+ host.dataset.office='1';const a=officeLink.cloneNode(true);if(id==='edText')host.closest('label').before(a);else host.prepend(a)
+ }}
+ new MutationObserver(addLinks).observe(app,{subtree:true,childList:true});addLinks();
  const direct=new URLSearchParams(location.search).get('tool');
  if(['holiday','winter','summer'].includes(direct)){notice(direct);const u=new URL(location.href);u.searchParams.delete('tool');history.replaceState(history.state,'',u.href)}
  else if($('desk16'))dashboard()
