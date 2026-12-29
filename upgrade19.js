@@ -61,7 +61,7 @@ if($('desk16'))dashboard();else if($('edText')){let saved=['edSchool','edTitle',
 /* EduRaya • Easy workspace. Leave all classic routes and editors available. */
 ;(()=>{
  const classic=dashboard, $=id=>document.getElementById(id);
- let en=read15('easyLang','hi')==='en', advanced=read15('advanced',false)===true;
+ let en=read15('easyLang','hi')==='en', advanced=false;
  const L=(h,e)=>en?e:h;
  const jobs=[
  ['megaphone','नोटिस बनाएं','Notice','PTM · Holiday · Homework',/ptm|meeting|बैठक|मीटिंग|notice|सूचना|नोटिस|msg|message|whatsapp|संदेश|holiday|छुट्ट|अवकाश|ch+h?ut+i/],
@@ -183,6 +183,10 @@ if($('desk16'))dashboard();else if($('edText')){let saved=['edSchool','edTitle',
  }
  dashboard=function(){
  if(chat)return chatHome();
+ if(!advanced&&!easyOnly&&window.renderHub){
+ nav16++;clearInterval(clock);clearInterval(debateClock);v9Active(0);
+ return window.renderHub({notice,hindi:hindiExtra,ask:smartStart,chat:()=>changeChat(true),classic:()=>{advanced=true;dashboard()},easy:()=>{easyOnly=true;dashboard()}})
+ }
  if(advanced){classic();addSwitch();return}
  nav16++;clearInterval(clock);clearInterval(debateClock);v9Active(0);
  app.innerHTML=`<section class="ez" lang="${en?'en':'hi'}">
@@ -191,7 +195,7 @@ if($('desk16'))dashboard();else if($('edText')){let saved=['edSchool','edTitle',
  <form id="ezSearch"><input id="ezQ" type="search" autocomplete="off" aria-label="${L('काम खोजें','Find a task')}" placeholder="${L('जैसे, kal 10 baje PTM','Try “PTM tomorrow at 10 am”')}"><button type="button" id="ezMic" aria-label="${L('बोलकर खोजें','Voice search')}"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v4"/></svg></button><button class="ezPrimary">${L('खोजें','Go')} →</button></form>
  <div id="ezExamples" class="ezRow"></div><div id="ezStatus" role="status"></div></div>
  <div id="ezOptions" class="ezRow"></div><div id="ezGrid"></div><div id="ezRecent" class="ezRow"></div></section>`;
- $('ezMode').parentNode.prepend(chatButton());$('ezMode').onclick=mode;$('ezLang').onclick=()=>{en=!en;store15('easyLang',en?'en':'hi');dashboard()};
+ $('ezMode').parentNode.prepend(button('← Dashboard',()=>{easyOnly=false;dashboard()}),chatButton());$('ezMode').onclick=mode;$('ezLang').onclick=()=>{en=!en;store15('easyLang',en?'en':'hi');dashboard()};
  const input=$('ezQ'),status=$('ezStatus'),opts=$('ezOptions');
  function search(){
  const q=digits(input.value.trim()),i=match(q);
@@ -450,11 +454,11 @@ if($('desk16'))dashboard();else if($('edText')){let saved=['edSchool','edTitle',
  if(!backToChat.isConnected)app.before(backToChat)
  }else backToChat.remove()
  }).observe(app,{childList:true});
- let chat=read15(chatKey,false)===true,selected='raya',filter='all',term='',mobileOpen=false;
+ let easyOnly=false,chat=false,selected='raya',filter='all',term='',mobileOpen=false;
  const log=new Map(),pending=new Map();
  const compact=matchMedia('(max-width:760px)');
  function changeChat(on,pro=false){
- chat=on;advanced=pro;store15(chatKey,on);store15('advanced',pro);mobileOpen=false;dashboard()
+ easyOnly=false;chat=on;advanced=pro;store15(chatKey,on);store15('advanced',pro);mobileOpen=false;dashboard()
  }
  function chatButton(){const b=button('WhatsApp Chat',()=>changeChat(true),'wcSwitch');b.id='wcSwitch';b.insertAdjacentHTML('afterbegin','<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 11a9 9 0 0 1-13 8l-5 2 1-5a9 9 0 1 1 17-5Z"/><path d="M8 11h8"/></svg>');return b}
  const readList=k=>{const a=read15(k,[]);return Array.isArray(a)?a.filter(x=>typeof x==='string'):[]};
@@ -524,7 +528,7 @@ home:'अपनी कक्षा या परीक्षा चुनकर 
  const list=$('wcContacts'),query=$('wcQuery'),input=$('wcInput'),feed=$('wcLog'),form=$('wcCompose');
  const iconBtn=(icon,label,fn)=>{const b=button('',fn,'wcIcon');b.title=label;b.setAttribute('aria-label',label);b.innerHTML=g16(icon);return b};
  $('wcModes').append(button(en?'हिन्दी':'English',()=>{en=!en;store15('easyLang',en?'en':'hi');chatHome()}),iconBtn('moon',L('थीम बदलें','Toggle theme'),()=>toggle15()));
- $('wcBottom').append(button(L('आसान मोड','Easy mode'),()=>changeChat(false)),button('Advanced',()=>changeChat(false,true)),button(L('मेरा स्कूल','My school'),()=>settings16()));
+ $('wcBottom').append(button('Dashboard',()=>changeChat(false)),button('Advanced',()=>changeChat(false,true)),button(L('मेरा स्कूल','My school'),()=>settings16()));
  function identify(q){
  const words=digits(q.trim());if(!words)return null;
  const exact=all.find(c=>c.title.toLowerCase()===words);
