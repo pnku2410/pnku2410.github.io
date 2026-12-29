@@ -1,0 +1,706 @@
+<!doctype html><html lang="hi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>हिंदी न्यूज़ मेकर · Kruti Dev 010 | EduRaya</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f3f5;color:#192c3b;font:16px/1.5 system-ui,sans-serif}header,.bar,nav{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}header{background:#112b3b;color:white;padding:14px 4%}a{color:inherit;text-decoration:none;font-weight:700}main{display:grid;grid-template-columns:minmax(325px,380px) minmax(0,1fr);gap:24px;padding:20px;max-width:1270px;margin:auto;align-items:start}
+section,details{border-radius:14px;background:white;border:1px solid #dae1e5;padding:17px}section{display:grid;gap:12px}label,summary{font-weight:650;font-size:14px}input,textarea,button,select{font:inherit;font-size:16px;border:1px solid #bfcbd3;border-radius:8px;padding:9px;background:white;color:#152f42}input,select,textarea{width:100%;min-width:0;display:block;margin-top:4px}textarea{line-height:1.6;resize:vertical}button,summary{cursor:pointer}button{font-size:14px;font-weight:650}button:hover{border-color:#047361}.main{background:#05685d;color:white;border-color:transparent}small{color:#526578}nav{justify-content:flex-start}aside{min-width:0}#status{color:#075c50;font-weight:bold;margin:8px 0;min-height:1.5em}details{margin-top:15px}input[type=file]{font-size:14px}
+article{font-family:Georgia,"Noto Serif Devanagari","Nirmala UI",serif;background:white;color:#141414;padding:6%;min-height:60vh;overflow-wrap:anywhere;box-shadow:0 5px 24px #1838520d}
+#mast{font-weight:900;line-height:1.32;font-size:2.15em;letter-spacing:-.02em;border-block:4px double;text-align:center;padding:8px 0}#edition{display:flex;justify-content:space-between;border-bottom:1px solid;padding:6px 0;font-size:.88em;gap:16px}h1{font-size:2em;line-height:1.35;margin:16px 0 5px}h2{font-size:1.12em;margin:0 0 8px;font-weight:500;color:#383838}figure{margin:12px 0;break-inside:avoid}img{display:block;width:100%;max-height:300px;object-fit:contain}figcaption{font-size:.85em;text-align:center;padding-top:6px;border-bottom:1px solid #aaa}#story{white-space:pre-line;column-count:var(--cols,2);column-rule:1px solid #aaa;column-gap:1.7em;text-align:justify;line-height:1.62;font-size:var(--size,17px);margin-top:12px;orphans:3;widows:3}#credit{margin:12px 0 0;text-align:right;font-weight:bold}#paper[data-mode="1"] #mast{font-size:1.55em}#paper[data-mode="1"] h1{text-align:center;font-size:1.6em}
+#raw{font-family:monospace}#raw.loaded{font-family:NewsKruti;font-size:24px}.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media screen and (max-width:850px){main{display:block;padding:10px}aside{margin-top:16px}article{padding:5%}h1{font-size:1.55em}#mast{font-size:1.7em}#story{column-count:1;font-size:16px}}
+@page{size:A4;margin:15mm}
+@media print{header,section,aside>*:not(article){display:none!important}main,body,article,aside{display:block;margin:0;padding:0;background:white;box-shadow:none;min-height:0}h1,h2,#edition{break-after:avoid}article{font-size:12pt}img{max-height:75mm}}
+#story p{margin:0 0 .55em}#story p:last-child{margin:0}#paper.legacy,#paper.legacy *{font-family:NewsKruti,serif;font-weight:400}#paper.legacy #story{font-size:calc(var(--size) * 1.32);line-height:1.23;word-break:normal;hyphens:none}
+</style>
+<header><a href="./">← EduRaya</a><b>हिंदी न्यूज़ मेकर</b><a href="letterhead.html">लेटरहेड ↗</a></header>
+<main><section id="editor">
+<div class="bar"><b>खबर लिखें</b><button id="sample">नमूना देखें</button><button id="clear">नई खबर</button></div>
+<label>प्रारूप<select id="mode"><option value="2">समाचार पत्र · 2 कॉलम</option><option value="3">समाचार पत्र · 3 कॉलम</option><option value="1">प्रेस विज्ञप्ति · 1 कॉलम</option></select></label>
+<label>विद्यालय या प्रकाशन का नाम<input id="publication" placeholder="विद्यालय समाचार"></label>
+<details><summary>पहले की हिंदी TXT खोलें</summary><input type="file" id="open" accept=".txt,text/plain"><small>सादा टेक्स्ट खबर के बॉक्स में खुलेगा। शीर्षक और फोटो अलग से लगा सकते हैं।</small></details><div class="pair"><label>स्थान<input id="place" placeholder="हिसार"></label><label>तारीख<input type="date" id="day"></label></div>
+<label>मुख्य शीर्षक<input id="headline" placeholder="खबर का शीर्षक लिखें"></label>
+<label>उपशीर्षक (वैकल्पिक)<input id="sub"></label>
+<label>खबर · हिंदी Unicode<textarea rows="9" id="text" placeholder="यहाँ हिंदी में टाइप या पेस्ट करें। नए पैराग्राफ के लिए Enter दबाएँ।"></textarea></label>
+<div class="bar"><small id="count"></small><button id="jump">पूर्वावलोकन ↓</button></div>
+<label>संवाददाता / प्रेषक<input id="author"></label>
+<label>फोटो जोड़ें या बदलें<input id="photo" type="file" accept="image/png,image/jpeg,image/webp"></label>
+<div id="picOptions" hidden><label>फोटो कैप्शन<input id="caption"></label><button id="remove">फोटो हटाएँ</button></div>
+<label>खबर का अक्षर आकार<select id="size"><option value="15">छोटा</option><option value="17" selected>सामान्य</option><option value="19">बड़ा</option></select></label>
+<small>फोन पर पढ़ने के लिए एक कॉलम दिखेगा। A4 में चुने हुए कॉलम छपेंगे। पेज बंद करने से पहले खबर सेव करें।</small>
+</section>
+<aside id="view"><nav><button id="edit">✎ खबर बदलें</button><button id="copy">हिंदी कॉपी</button><button id="save">हिंदी TXT</button><button id="dtp">Kruti Dev 010 ↓</button><button id="print" class="main">A4 प्रिंट / PDF</button></nav>
+<div role="status" id="status"></div>
+<article id="paper"><div id="mast"></div><div id="edition"><b id="area"></b><span id="date"></span></div><h1 id="title"></h1><h2 id="deck"></h2><figure hidden id="figure"><img id="img" alt=""><figcaption id="cap"></figcaption></figure><div id="story"></div><div id="credit"></div></article>
+<details id="kd"><summary>अखबार के लिए Kruti Dev 010 टेक्स्ट</summary>
+<p>खबर ऊपर हिंदी में लिखें। नीचे का बदला हुआ टेक्स्ट कॉपी करके DTP में पेस्ट करें और हिंदी अंश पर Kruti Dev 010 लगाएँ। अंग्रेज़ी शब्दों के लिए अलग फ़ॉन्ट रखें।</p>
+<label>अपने कंप्यूटर से फ़ॉन्ट चुनें (वैकल्पिक, केवल पूर्वावलोकन)<input id="font" type="file" accept=".ttf,.otf"></label>
+<p id="fontState">फ़ॉन्ट के बिना कोड जैसे अक्षर दिखेंगे।</p><textarea id="raw" rows="8" readonly aria-label="Kruti Dev output"></textarea>
+<nav><button id="kc" class="main">Kruti Dev कॉपी</button><button id="ks">Kruti Dev TXT</button><button id="kp" hidden>Kruti Dev प्रिंट / PDF</button></nav><p role="status" id="kdStatus"></p>
+<small>TXT में टेक्स्ट और कैप्शन मिलेंगे। फोटो व कॉलम के साथ PDF के लिए ऊपर प्रिंट चुनें। प्राप्तकर्ता से फ़ॉन्ट का संस्करण पूछें और नाम, अंक व संयुक्ताक्षर जाँचें।</small>
+</details></aside></main>
+<script>
+/* Adapted Unicode-to-Kruti Dev 010 encoder, @kovapdf/krutidev-unicode 1.0.1
+https://github.com/KovaPDF/krutidev-unicode
+MIT License
+
+Copyright (c) 2026 KovaPDF
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+
+*/
+const M_I = '\uE001';
+const M_I_AN = '\uE002';
+const M_REPH = '\uE003';
+const M_HALF = '\uE004';
+const HALANT = '\u094D';
+const NUKTA = '\u093C';
+const ZWJ = '\u200D';
+const ZWNJ = '\u200C';
+const U2K_VOWELS = {
+    'अ': 'v',
+    'आ': 'vk',
+    'इ': 'b',
+    'ई': 'bZ',
+    'उ': 'm',
+    'ऊ': '\u00C5',
+    'ऋ': '_',
+    'ए': ',',
+    'ऐ': ',s',
+    'ओ': 'vks',
+    'औ': 'vkS',
+    'ऑ': 'v\u201A',
+    'ऍ': ',W'
+};
+const U2K_FULL = {
+    'क': 'd',
+    'ख': '[k',
+    'ग': 'x',
+    'घ': '?k',
+    'ङ': '\u00B3',
+    'च': 'p',
+    'छ': 'N',
+    'ज': 't',
+    'झ': '>',
+    'ञ': '\u00A5',
+    'ट': 'V',
+    'ठ': 'B',
+    'ड': 'M',
+    'ढ': '<',
+    'ण': '.k',
+    'त': 'r',
+    'थ': 'Fk',
+    'द': 'n',
+    'ध': '/k',
+    'न': 'u',
+    'प': 'i',
+    'फ': 'Q',
+    'ब': 'c',
+    'भ': 'Hk',
+    'म': 'e',
+    'य': ';',
+    'र': 'j',
+    'ल': 'y',
+    'ळ': 'G',
+    'व': 'o',
+    'श': "'k",
+    'ष': '"k',
+    'स': 'l',
+    'ह': 'g'
+};
+const U2K_HALF = {
+    'क': 'D',
+    'ख': '[',
+    'ग': 'X',
+    'घ': '?',
+    'च': 'P',
+    'ज': 'T',
+    'झ': '\u00F7',
+    'ण': '.',
+    'त': 'R',
+    'थ': 'F',
+    'ध': '/',
+    'न': 'U',
+    'प': 'I',
+    'फ': '\u00B6',
+    'ब': 'C',
+    'भ': 'H',
+    'म': 'E',
+    'य': '\u00B8',
+    'ल': 'Y',
+    'व': 'O',
+    'श': "'",
+    'ष': '"',
+    'स': 'L',
+    'ह': '\u00BA'
+};
+const U2K_LIGATURES = {
+    'क्ष': {
+        full: '{k',
+        half: '{'
+    },
+    'त्र': {
+        full: '=',
+        half: '\u00AB'
+    },
+    'त्त': {
+        full: '\u00D9k',
+        half: '\u00D9'
+    },
+    'ज्ञ': {
+        full: 'K'
+    },
+    'श्र': {
+        full: 'J'
+    },
+    'द्ध': {
+        full: ')'
+    },
+    'द्य': {
+        full: '|'
+    },
+    'द्व': {
+        full: '}'
+    },
+    'द्द': {
+        full: '\u00ED'
+    },
+    'द्र': {
+        full: '\u00E6'
+    },
+    'क्क': {
+        full: '\u00F4'
+    },
+    'क्त': {
+        full: '\u00E4'
+    },
+    'क्र': {
+        full: '\u00D8'
+    },
+    'प्र': {
+        full: '\u00E7'
+    },
+    'फ्र': {
+        full: '\u00DD'
+    },
+    'ह्न': {
+        full: '\u00E0'
+    },
+    'ह्य': {
+        full: '\u00E1'
+    },
+    'ह्म': {
+        full: '\u00E3'
+    },
+    'ह्र': {
+        full: '\u00BAz'
+    },
+    'ट्ट': {
+        full: '\u00EA'
+    },
+    'ट्ठ': {
+        full: '\u00EB'
+    },
+    'ड्ड': {
+        full: '\u00EC'
+    },
+    'ड्ढ': {
+        full: '\u00EF'
+    },
+    'ट्र': {
+        full: 'V\u00AA'
+    },
+    'ड्र': {
+        full: 'M\u00AA'
+    },
+    'छ्र': {
+        full: 'N\u00AA'
+    },
+    'ढ्र': {
+        full: '<\u00AA'
+    },
+    'ट्य': {
+        full: 'V\u00EE'
+    },
+    'ठ्य': {
+        full: 'B\u00EE'
+    },
+    'ड्य': {
+        full: 'M\u00EE'
+    },
+    'ढ्य': {
+        full: '<\u00EE'
+    },
+    'छ्य': {
+        full: 'N\u00EE'
+    }
+};
+const U2K_COMBOS = {
+    'रु': '#',
+    'रू': ':',
+    'कृ': '\u2014',
+    'दृ': '\u2013',
+    'हृ': '\u00E2'
+};
+const U2K_SIGNS = {
+    'ा': 'k',
+    'ी': 'h',
+    'ु': 'q',
+    'ू': 'w',
+    'ृ': '`',
+    'े': 's',
+    'ै': 'S',
+    'ो': 'ks',
+    'ौ': 'kS',
+    'ॅ': 'W',
+    'ॉ': '\u201A',
+    'ं': 'a',
+    'ँ': '\u00A1',
+    'ः': '%',
+    '्': '~',
+    '़': '+',
+    'ऽ': '\u00B7',
+    '।': 'A',
+    '॥': 'AA',
+    '॰': '\u0152',
+    '०': '\u00E5',
+    '१': '\u0192',
+    '२': '\u201E',
+    '३': '\u2026',
+    '४': '\u2020',
+    '५': '\u2021',
+    '६': '\u02C6',
+    '७': '\u2030',
+    '८': '\u0160',
+    '९': '\u2039'
+};
+const U2K_PUNCT = {
+    ':': '%',
+    '.': '-',
+    '-': '&',
+    ',': ']',
+    '?': '\\',
+    ';': '(',
+    '/': '@',
+    '(': '\u00BC',
+    ')': '\u00BD',
+    '{': '\u00BF',
+    '}': '\u00C0',
+    '=': '\u00BE',
+    '\u2018': '^',
+    '\u2019': '*',
+    '\u201C': '\u00DE',
+    '\u201D': '\u00DF',
+    '\u2026': '---',
+    '\u2013': '&',
+    '\u2014': '&',
+    '\u2010': '&',
+    '\u2011': '&'
+};
+const C_HALANT = 0x094d;
+const C_NUKTA = 0x093c;
+const C_AA = 0x093e;
+const C_I = 0x093f;
+const C_II = 0x0940;
+const C_E = 0x0947;
+const C_AI = 0x0948;
+const C_O = 0x094b;
+const C_AU = 0x094c;
+const C_CE = 0x0945;
+const C_CO = 0x0949;
+const C_ANUS = 0x0902;
+const C_CHANDRA = 0x0901;
+const C_VISARGA = 0x0903;
+const C_RA = 0x0930;
+const C_A_LETTER = 0x0905;
+const C_AA_LETTER = 0x0906;
+const C_E_LETTER = 0x090f;
+const C_AI_LETTER = 0x0910;
+const C_O_LETTER = 0x0913;
+const C_AU_LETTER = 0x0914;
+const C_CAND_O_LETTER = 0x0911;
+const C_CAND_E_LETTER = 0x090d;
+const C_MI = M_I.charCodeAt(0);
+const C_MIA = M_I_AN.charCodeAt(0);
+const C_MREPH = M_REPH.charCodeAt(0);
+const C_MHALF = M_HALF.charCodeAt(0);
+const C_MVIS = 0xe005;
+function isCons(c) {
+    return c >= 0x0915 && c <= 0x0939 || c >= 0x0958 && c <= 0x095f;
+}
+function isVowelSign(c) {
+    return c >= 0x093e && c <= 0x094c || c >= 0x094e && c <= 0x094f || c >= 0x0955 && c <= 0x0957 || c === 0x0962 || c === 0x0963;
+}
+function isMark(c) {
+    return c === C_ANUS || c === C_CHANDRA;
+}
+function isHalantLike(c) {
+    return c === C_HALANT || c === C_MHALF;
+}
+function isDevanagari(c) {
+    return c >= 0x0900 && c <= 0x097f;
+}
+function isSpaceCode(c) {
+    return c === 32 || c === 9 || c === 10 || c === 13 || c === 11 || c === 12 || c === 0xa0 || c >= 0x2000 && c <= 0x200a || c === 0x2028 || c === 0x2029 || c === 0x202f || c === 0x205f || c === 0x3000;
+}
+function isAsciiDigit(c) {
+    return c >= 48 && c <= 57;
+}
+function isLatinLetter(c) {
+    return c >= 65 && c <= 90 || c >= 97 && c <= 122;
+}
+const NUKTA_DECOMP = {
+    'ऩ': 'ऩ',
+    'ऱ': 'ऱ',
+    'ऴ': 'ऴ',
+    'क़': 'क़',
+    'ख़': 'ख़',
+    'ग़': 'ग़',
+    'ज़': 'ज़',
+    'ड़': 'ड़',
+    'ढ़': 'ढ़',
+    'फ़': 'फ़',
+    'य़': 'य़'
+};
+function prepareUnicode(src) {
+    if (!/[\u0929\u0931\u0934\u0958-\u095F]|\u094D\u093C/.test(src)) return src;
+    return src.replace(/[\u0929\u0931\u0934\u0958-\u095F]|\u094D\u093C/g, (m)=>m.length === 2 ? '\u093C\u094D' : NUKTA_DECOMP[m]);
+}
+function fullGlyph(cons) {
+    const base = U2K_FULL[cons[0]];
+    if (cons.length === 1) return base;
+    return base.length > 1 && base.endsWith('k') ? base.slice(0, -1) + '+k' : base + '+';
+}
+function halfGlyph(cons) {
+    const h = U2K_HALF[cons[0]];
+    if (h === undefined) return undefined;
+    return cons.length > 1 ? h + '+' : h;
+}
+function clusterGlyphs(cons, breaks) {
+    const glyphs = [];
+    const m = cons.length;
+    let lastSingle = false;
+    let k = 0;
+    while(k < m){
+        if (k + 1 < m && cons[k].length === 1 && cons[k + 1].length === 1 && (breaks === null || breaks.indexOf(k + 1) < 0)) {
+            const lig = U2K_LIGATURES[cons[k] + HALANT + cons[k + 1]];
+            if (lig !== undefined) {
+                if (k + 2 === m) glyphs.push(lig.full);
+                else glyphs.push(lig.half ?? lig.full + '~');
+                k += 2;
+                lastSingle = false;
+                continue;
+            }
+        }
+        const C = cons[k];
+        if (k === m - 1) {
+            glyphs.push(fullGlyph(C));
+            lastSingle = true;
+            k++;
+            continue;
+        }
+        if (k + 2 === m && cons[k + 1] === 'र' && (breaks === null || breaks.indexOf(k + 1) < 0)) {
+            glyphs.push(fullGlyph(C) + 'z');
+            lastSingle = false;
+            k += 2;
+            continue;
+        }
+        glyphs.push(halfGlyph(C) ?? fullGlyph(C) + '~');
+        lastSingle = false;
+        k++;
+    }
+    return {
+        glyphs,
+        lastSingle
+    };
+}
+const SYL_CACHE = new Map();
+function isVowelLetter(c) {
+    return c >= 0x0904 && c <= 0x0914 || c === 0x0960 || c === 0x0961 || c >= 0x0972 && c <= 0x0977;
+}
+function punctCode(s, k, tokStart) {
+    const ch = s[k];
+    const hit = U2K_PUNCT[ch];
+    if (hit !== undefined) return hit;
+    if (ch === '"') {
+        const p = k > tokStart ? s[k - 1] : ' ';
+        return /[\s([{\u2018\u201C-]/.test(p) || k === tokStart ? '\u00DE' : '\u00DF';
+    }
+    if (ch === "'") return k === tokStart || /[\s([{"\u201C]/.test(s[k - 1]) ? '^' : '*';
+    if (ch === '!') return '!';
+    return null;
+}
+const LATIN_KEEP_LEAD = '("\'\u2018\u201C';
+const LATIN_KEEP_TRAIL = '.,;:!?)"\'\u2019\u201D';
+function isLatinOrDigit(c) {
+    return isLatinLetter(c) || isAsciiDigit(c);
+}
+function encodeUnicode(src, ctx) {
+    const s = prepareUnicode(src);
+    const n = s.length;
+    const out = [];
+    const unknown = ctx.unknown;
+    const flag = (ch)=>{
+        if (unknown !== null) unknown.add(ch);
+    };
+    let i = 0;
+    while(i < n){
+        const c0 = s.charCodeAt(i);
+        if (isSpaceCode(c0)) {
+            let j = i + 1;
+            while(j < n && isSpaceCode(s.charCodeAt(j)))j++;
+            out.push(s.slice(i, j));
+            i = j;
+            continue;
+        }
+        let j = i + 1;
+        while(j < n && !isSpaceCode(s.charCodeAt(j)))j++;
+        let hasLatin = false;
+        for(let k = i; k < j; k++){
+            if (isLatinLetter(s.charCodeAt(k))) {
+                hasLatin = true;
+                break;
+            }
+        }
+        let a = i;
+        let b = j;
+        if (hasLatin) {
+            while(a < b && !/[A-Za-z0-9\u0080-\uFFFF]/.test(s[a]))a++;
+            while(b > a && !/[A-Za-z0-9\u0080-\uFFFF]/.test(s[b - 1]))b--;
+            while(a < b && /[\u2018\u2019\u201C\u201D\u2026\u2013\u2014]/.test(s[a]))a++;
+            while(b > a && /[\u2018\u2019\u201C\u201D\u2026\u2013\u2014]/.test(s[b - 1]))b--;
+        }
+        let k = i;
+        while(k < j){
+            const c = s.charCodeAt(k);
+            if (isDevanagari(c)) {
+                if (isCons(c)) {
+                    k = encodeSyllable(s, k, j, out, unknown);
+                    continue;
+                }
+                if (isVowelLetter(c)) {
+                    const v = U2K_VOWELS[s[k]];
+                    if (v !== undefined) out.push(v);
+                    else {
+                        out.push(s[k]);
+                        flag(s[k]);
+                    }
+                    k++;
+                    continue;
+                }
+                if (c === C_I) {
+                    out.push('f');
+                    k++;
+                    continue;
+                }
+                const g = U2K_SIGNS[s[k]];
+                if (g !== undefined) out.push(g);
+                else {
+                    out.push(s[k]);
+                    flag(s[k]);
+                }
+                k++;
+                continue;
+            }
+            if (c === 0x200c || c === 0x200d) {
+                const p = k > i ? s.charCodeAt(k - 1) : 0;
+                const q = k + 1 < j ? s.charCodeAt(k + 1) : 0;
+                if (!isDevanagari(p) && !isDevanagari(q)) out.push(s[k]);
+                k++;
+                continue;
+            }
+            if (isLatinLetter(c) || isAsciiDigit(c)) {
+                out.push(s[k]);
+                k++;
+                continue;
+            }
+            const p = k > i ? s.charCodeAt(k - 1) : 0;
+            const q = k + 1 < j ? s.charCodeAt(k + 1) : 0;
+            const ch0 = s[k];
+            const inLatin = hasLatin && (k >= a && k < b && !isDevanagari(p) && !isDevanagari(q) || k < a && a < b && LATIN_KEEP_LEAD.indexOf(ch0) >= 0 && isLatinOrDigit(s.charCodeAt(a)) || k >= b && a < b && LATIN_KEEP_TRAIL.indexOf(ch0) >= 0 && isLatinOrDigit(s.charCodeAt(b - 1)));
+            if (inLatin) {
+                out.push(s[k]);
+                k++;
+                continue;
+            }
+            const code = punctCode(s, k, i);
+            if (code !== null) {
+                out.push(code);
+                k++;
+                continue;
+            }
+            const high = c >= 0xd800 && c <= 0xdbff && k + 1 < j;
+            const ch = high ? s.slice(k, k + 2) : s[k];
+            out.push(ch);
+            flag(ch);
+            k += ch.length;
+        }
+        i = j;
+    }
+    return out.join('');
+}
+function encodeSyllable(s, start, end, out, unknown) {
+    let k = start;
+    let reph = false;
+    if (s.charCodeAt(k) === C_RA && k + 2 < end && s.charCodeAt(k + 1) === C_HALANT && isCons(s.charCodeAt(k + 2))) {
+        reph = true;
+        k += 2;
+    }
+    const cons = [];
+    let breaks = null;
+    let finalHal = false;
+    for(;;){
+        let C = s[k];
+        k++;
+        if (k < end && s.charCodeAt(k) === C_NUKTA) {
+            C += NUKTA;
+            k++;
+        }
+        cons.push(C);
+        if (k < end && s.charCodeAt(k) === C_HALANT) {
+            const nx = k + 1 < end ? s.charCodeAt(k + 1) : -1;
+            if (isCons(nx)) {
+                k++;
+                continue;
+            }
+            if (nx === 0x200d && k + 2 < end && isCons(s.charCodeAt(k + 2))) {
+                (breaks ??= []).push(cons.length);
+                k += 2;
+                continue;
+            }
+            finalHal = true;
+            k++;
+            if (k < end && (s.charCodeAt(k) === 0x200c || s.charCodeAt(k) === 0x200d)) k++;
+        }
+        break;
+    }
+    let vs = '';
+    if (!finalHal && k < end && isVowelSign(s.charCodeAt(k))) {
+        vs = s[k];
+        k++;
+    }
+    let mods = '';
+    while(k < end){
+        const c = s.charCodeAt(k);
+        if (c === C_ANUS || c === C_CHANDRA || c === C_VISARGA) {
+            mods += s[k];
+            k++;
+        } else break;
+    }
+    const key = s.slice(start, k);
+    let hit = SYL_CACHE.get(key);
+    if (hit === undefined) {
+        const { glyphs, lastSingle } = clusterGlyphs(cons, breaks);
+        let vsCode = '';
+        let pre = '';
+        if (vs === 'ि') pre = 'f';
+        else if (vs !== '') {
+            const last = cons[cons.length - 1];
+            const combo = lastSingle && last.length === 1 ? U2K_COMBOS[last + vs] : undefined;
+            if (combo !== undefined) glyphs[glyphs.length - 1] = combo;
+            else vsCode = U2K_SIGNS[vs] ?? vs;
+        }
+        let m = '';
+        for (const ch of mods)m += U2K_SIGNS[ch];
+        hit = pre + glyphs.join('') + (finalHal ? '~' : '') + vsCode + (reph ? 'Z' : '') + m;
+        if (SYL_CACHE.size > 50000) SYL_CACHE.clear();
+        SYL_CACHE.set(key, hit);
+    }
+    if (unknown !== null && vs !== '' && vs !== 'ि' && U2K_SIGNS[vs] === undefined && !U2K_COMBOS[cons[cons.length - 1] + vs]) unknown.add(vs);
+    out.push(hit);
+    return k;
+}
+function unicodeToKruti(text, opts) {
+    void opts;
+    if (!text) return '';
+    return encodeUnicode(text, {
+        unknown: null
+    });
+}
+
+const $=id=>document.getElementById(id),v=id=>$(id).value.trim(),show=(id,t)=>$(id).textContent=t;
+const today=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Kolkata'}).format(new Date());
+let original='',photoURL='',revision=0,loadedFont;
+try{original=JSON.parse(localStorage.getItem('ed15:school'))||''}catch{}
+$('publication').value=original;$('day').value=today();
+function textForPrint(){return ['mast','area','date','title','deck','story','credit','cap'].map(id=>(id==='story'?v('text'):$(id).textContent)).filter(Boolean).join('\n\n')}
+function draw(){
+ const press=v('mode')==='1',name=v('publication');
+ $('paper').dataset.mode=v('mode');$('story').style.setProperty('--cols',v('mode'));$('story').style.setProperty('--size',v('size')+'px');
+ show('mast',press?(name?name+' · ':'')+'प्रेस विज्ञप्ति':name||'विद्यालय समाचार');
+ show('date',v('day')?new Date(v('day')+'T12:00:00').toLocaleDateString('hi-IN',{year:'numeric',month:'long',day:'numeric'}):'');
+ show('area',v('place'));show('title',v('headline')||'खबर का शीर्षक');show('deck',v('sub'));
+ $('story').replaceChildren();
+ for(const part of (v('text')||'आपकी खबर यहाँ दिखाई देगी।').split(/\n+/)){
+ const paragraph=document.createElement('p');paragraph.textContent=part.trim();$('story').append(paragraph)
+ }show('credit',v('author'));show('cap',photoURL?v('caption'):'');
+ $('cap').hidden=!v('caption');$('img').alt=v('caption');show('count',(v('text').match(/\S+/g)||[]).length+' शब्द');
+ show('status','');show('kdStatus','');
+ const unknown=new Set();
+ $('raw').value=v('text')?encodeUnicode(textForPrint(),{unknown}):'';
+ $('kdStatus').dataset.warn=unknown.size?'इन अक्षरों को जाँचें — '+[...unknown].join(' '):'';show('kdStatus',$('kdStatus').dataset.warn);
+}
+$('editor').oninput=draw;
+function ready(){for(const k of ['headline','text'])if(!v(k)){$(k).focus();$(k).setCustomValidity('यह जानकारी भरें');$(k).reportValidity();$(k).setCustomValidity('');return false}return true}
+$('open').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;e.target.value='';
+ if(f.size>500000)return alert('500 KB तक की हिंदी TXT चुनें।');
+ const text=await f.text();if(v('text')&&!confirm('पुरानी खबर का टेक्स्ट बदलें?'))return;
+ $('text').value=text;draw()
+};
+$('jump').onclick=()=>$('view').scrollIntoView();$('edit').onclick=()=>{$('text').focus();$('text').scrollIntoView({block:'center'})};
+$('print').onclick=()=>{if(ready())window.print()};
+function drop(){revision++;if(photoURL)URL.revokeObjectURL(photoURL);photoURL='';$('img').removeAttribute('src');$('photo').value=$('caption').value='';$('picOptions').hidden=$('figure').hidden=true;draw()}
+$('remove').onclick=drop;
+$('photo').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;
+ const id=++revision,src=URL.createObjectURL(f),pic=new Image();
+ try{if(!['image/png','image/jpeg','image/webp'].includes(f.type)||f.size>12000000)throw Error();pic.src=src;await pic.decode();
+ if(id!==revision){URL.revokeObjectURL(src);return}
+ if(photoURL)URL.revokeObjectURL(photoURL);photoURL=src;$('img').src=src;$('picOptions').hidden=$('figure').hidden=false;draw()
+ }catch{URL.revokeObjectURL(src);alert('12 MB तक का JPG, PNG या WebP चुनें।')}
+};
+function reset(demo){
+ if((v('text')||v('headline')||photoURL||v('sub')||v('author')||v('place'))&&!confirm('वर्तमान खबर और फोटो हटाएँ?'))return;
+ for(const k of ['sub','author','place','text','headline'])$(k).value='';
+ $('day').value=today();$('publication').value=original;drop();
+ if(demo){$('headline').value='विज्ञान प्रदर्शनी में बच्चों ने दिखाए जल संरक्षण के उपाय';$('sub').value='नमूना खबर • अभ्यास के लिए';$('text').value='विद्यालय में आयोजित विज्ञान प्रदर्शनी में विद्यार्थियों ने वर्षा का पानी सहेजने का मॉडल प्रस्तुत किया। बच्चों ने बताया कि छत से एकत्र पानी को छानकर बगीचे की सिंचाई में कैसे इस्तेमाल किया जा सकता है।\n\nदूसरे समूह ने मिट्टी की नमी मापने वाला उपकरण दिखाया। अभिभावकों ने बच्चों से उपकरण बनाने की लागत और घर में इसके उपयोग के बारे में सवाल पूछे।'}
+ draw()
+}
+$('sample').onclick=()=>reset(true);$('clear').onclick=()=>reset(false);
+$('dtp').onclick=()=>{$('kd').open=true;$('kd').scrollIntoView()};
+async function output(kd,save){
+ if(!ready())return;
+ const msg=kd?$('raw').value:textForPrint(),where=kd?'kdStatus':'status';
+ if(save){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([msg],{type:'text/plain;charset=utf-8'}));a.download=kd?'news-krutidev010.txt':'news-hindi.txt';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}
+ else try{await navigator.clipboard.writeText(msg);show(where,'कॉपी हो गया। '+(kd?'Kruti Dev 010 लगाकर जाँचें। '+$('kdStatus').dataset.warn:''))}catch{prompt('कॉपी करें',msg)}
+}
+$('copy').onclick=()=>output(false,false);$('save').onclick=()=>output(false,true);$('kc').onclick=()=>output(true,false);$('ks').onclick=()=>output(true,true);
+async function font(src){
+ const face=await new FontFace('NewsKruti',src).load();
+ if(loadedFont)document.fonts.delete(loadedFont);document.fonts.add(face);loadedFont=face;$('kp').hidden=false;$('raw').classList.add('loaded');show('fontState','Kruti Dev पूर्वावलोकन चालू है।')
+}
+$('kp').onclick=()=>{
+ if(!ready()||!loadedFont)return;
+ const elements=[...$('paper').querySelectorAll('#mast,#area,#date,#title,#deck,#cap,#story p,#credit')];
+ const originalText=elements.map(e=>e.textContent);
+ const recover=()=>{elements.forEach((e,i)=>e.textContent=originalText[i]);$('paper').classList.remove('legacy')};
+ try{elements.forEach(e=>e.textContent=unicodeToKruti(e.textContent));$('paper').classList.add('legacy');window.print()}finally{recover()}
+};
+font('local("Kruti Dev 010"), local("KrutiDev010")').catch(()=>{});
+$('font').onchange=async e=>{const f=e.target.files[0];if(f)try{await font(await f.arrayBuffer())}catch{show('fontState','फ़ॉन्ट नहीं खुला। Kruti Dev 010 की TTF या OTF फाइल चुनें।')}};
+draw()
+</script></html>
