@@ -89,7 +89,7 @@ if($('desk16'))dashboard();else if($('edText')){let saved=['edSchool','edTitle',
  const previousClear=clearPrefs15;
  clearPrefs15=function(){advanced=false;chat=false;en=false;log.clear();pending.clear();pins=[];recents=[];for(const k of ['advanced','easyLang','easyRecent','chatMode','chatRecent','chatStars'])try{localStorage.removeItem('ed15:'+k)}catch{} clearSession();previousClear()};
  const sessionKey='edu-easy-notice';
- function clearSession(){log.clear();pending.clear();try{sessionStorage.removeItem(sessionKey);sessionStorage.removeItem('eduVacationWork1');sessionStorage.removeItem('eduVacationTransfer')}catch{}}
+ function clearSession(){Object.assign(brand,{custom:null,head:true,water:true,opacity:7});log.clear();pending.clear();try{sessionStorage.removeItem(sessionKey);sessionStorage.removeItem('eduVacationWork1');sessionStorage.removeItem('eduVacationTransfer')}catch{}}
  function saved(){try{return JSON.parse(sessionStorage.getItem(sessionKey))}catch{return null}}
  const privacy=edPrivacy;
  edPrivacy=function(){
@@ -341,6 +341,15 @@ if($('desk16'))dashboard();else if($('edText')){let saved=['edSchool','edTitle',
  save();homework(kind(),{school:$('ezSchool').value,lang:$('ezOut').selectedIndex,from:$('ezType').selectedIndex?$('ezDate').value:'',to:ranged()?$('ezEnd').value:'',one:!!$('ezType').selectedIndex&&!ranged()})
  };
  const form=$('ezForm'),review=$('ezReview'),body=$('ezBody'),actions=$('ezActions'),feedback=$('ezFeedback');
+ const count=document.createElement('label');count.className='nlCount';
+ count.textContent=L('A4 पर कितने नोटिस? · ब्लैक एंड व्हाइट','Notices per A4 · Black and white');
+ const choice=document.createElement('select');choice.id='nlCopies';
+ for(const n of [1,2,4,6,8,12,15])choice.add(new Option(n===1?L('1 · पूरा पेज','1 · Full page'):String(n),String(n)));
+ choice.value='15';count.append(choice);actions.before(count);
+ const logo=logoPanel(false);
+ const logoSlot=form.querySelector('.ezPrimary');
+ logoSlot.before(logo);
+ for(const id of ['ezSchool','ezType','ezBody'])$(id).addEventListener('input',logo.refreshLogo);
  form.onsubmit=e=>{
  e.preventDefault();
  const h=$('ezType').selectedIndex,eng=$('ezOut').selectedIndex,where=$('ezPlace').value.trim(),school=$('ezSchool').value.trim();
@@ -358,7 +367,7 @@ if($('desk16'))dashboard();else if($('edText')){let saved=['edSchool','edTitle',
  const why=[h>1?(eng?title.toLowerCase():title):'',where].filter(Boolean).join(' – ');
  const msg=eng?'Dear parents,\n'+(h?'The school will remain closed '+duration+(why?' ('+why+')':'')+'.'+reopen:'Please join us for a parent–teacher meeting on '+day+' at '+time+(where?' at '+where:'')+' to discuss your child’s progress.')+'\nThank you.':
  'प्रिय अभिभावकों,\n'+(h?duration+' '+(why?why+(h===1&&where===occasionName()&&!/शहीदी|शहीद/.test(where)?' के उपलक्ष्य में ':' के कारण '):'')+'विद्यालय बंद रहेगा।'+reopen:day+' को '+time+' '+(where?where+' में ':'')+'अभिभावक–शिक्षक बैठक होगी। कृपया अपने बच्चे की प्रगति पर चर्चा के लिए समय पर आएँ।')+'\nधन्यवाद।';
- form.hidden=true;review.hidden=false;body.value=msg;feedback.textContent='';
+ form.hidden=true;review.hidden=false;body.value=msg;feedback.textContent='';body.after(logo);logo.refreshLogo();
  $('ezSummary').textContent=[school,title].filter(Boolean).join(' · ');
  const schoolBreak=h===2&&$('ezDate').value==='2027-01-01'&&ranged()&&$('ezEnd').value==='2027-01-15';
  const warning=$('hrReview');warning.hidden=!h;
@@ -373,16 +382,20 @@ if($('desk16'))dashboard();else if($('edText')){let saved=['edSchool','edTitle',
  const valid=()=>{if(body.value.trim())return true;feedback.textContent=L('पहले संदेश लिखें।','Enter a message first.');body.focus();return false};
  const move=print=>{
  if(!valid())return;
- edNotice();$('edSchool').value=school;$('edTitle').value=title;$('edText').value=body.value.trim();$('edCopies').value='15';
+ edNotice();$('edSchool').value=school;$('edTitle').value=title;$('edText').value=body.value.trim();$('edCopies').value=choice.value;$('edSize').value=noticeSize(choice.value);
  $('edText').dispatchEvent(new Event('input',{bubbles:true}));
- if(edNoticePreview(true)&&print)edPrint();else if(print)$('edWarn').scrollIntoView({block:'center'})
+ let fits=edNoticePreview(true);
+ if(!fits){
+ while(!fits&&+$('edSize').value>8){$('edSize').value=+$('edSize').value-0.5;fits=edNoticePreview(true)}
+ }
+ if(fits&&print)edPrint();else if(print)$('edWarn').scrollIntoView({block:'center'})
  };
  actions.replaceChildren(button('WhatsApp',()=>{if(valid())edShare(full())},'ezPrimary'),
  button(L('कॉपी करें','Copy'),async()=>{if(!valid())return;try{await navigator.clipboard.writeText(full());feedback.textContent=L('कॉपी हो गया।','Copied.')}catch{prompt(L('कॉपी करें','Copy'),full())}}),
- button(L('15 पर्चियाँ · प्रिंट / PDF','15 slips · Print / PDF'),()=>move(true)),
+ button(L('A4 प्रिंट / PDF','A4 Print / PDF'),()=>move(true)),
  button(L('और विकल्प','More options'),()=>move(false)),
- button(L('बदलाव हटाएं','Undo edits'),()=>{body.value=msg}),
- button(L('← विवरण बदलें','← Edit details'),()=>{if(body.value!==msg&&!confirm(L('बदला हुआ संदेश फिर से बनेगा। आगे बढ़ें?','Rebuild the message and discard edits?')))return;form.hidden=false;review.hidden=true;save()}));
+ button(L('बदलाव हटाएं','Undo edits'),()=>{body.value=msg;logo.refreshLogo();save()}),
+ button(L('← विवरण बदलें','← Edit details'),()=>{if(body.value!==msg&&!confirm(L('बदला हुआ संदेश फिर से बनेगा। आगे बढ़ें?','Rebuild the message and discard edits?')))return;form.hidden=false;review.hidden=true;logoSlot.before(logo);logo.refreshLogo();save()}));
  if(h)actions.append(button(L('होमवर्क PDF बनाएं','Create homework PDF'),()=>$('ezHomework').click()));
  if(host===app)body.focus();else host.scrollIntoView({block:'nearest'});save()
  }
@@ -395,7 +408,7 @@ if($('desk16'))dashboard();else if($('edText')){let saved=['edSchool','edTitle',
  if([6,fields.length].includes(draft?.values?.length)){
  draft.values.forEach((v,i)=>{const field=$(fields[i]);if(field.tagName==='SELECT'&&typeof v==='number')field.selectedIndex=v;else if(i===0)field.selectedIndex=v==='PTM'?0:1;else field.value=v});update();
  if($('ezType').selectedIndex===1&&reason.value===occasionName())autoReason=reason.value;
- if(draft.message!=null&&form.checkValidity()){form.requestSubmit();body.value=draft.message;save()}
+ if(draft.message!=null&&form.checkValidity()){form.requestSubmit();body.value=draft.message;logo.refreshLogo();save()}
  }else if(holiday&&!season(q)&&occasionName()&&host===app&&q!=='holiday hindi'&&q!=='holiday english')form.requestSubmit();
  }
  // Keep the editor controls intact and show short, contextual instructions once per view.
@@ -609,6 +622,94 @@ home:'अपनी कक्षा या परीक्षा चुनकर 
  chat=true;advanced=false;store15(chatKey,true);store15('advanced',false);
  const route=new URL(location.href);route.searchParams.delete('mode');history.replaceState(history.state,'',route.href)
  }
+ // Shared print branding. Notice-only uploads stay in memory, independent of My school.
+ const brand={custom:null,head:true,water:true,opacity:7};
+ const logoSource=()=>brand.custom===null?badge16():brand.custom;
+ function decorateSlip(slip,src){
+ if(!src)return;
+ const name=slip.querySelector('strong');
+ const image=cls=>{const img=new Image();img.className=cls;img.alt='';img.src=src;img.decoding='sync';return img};
+ if(brand.head&&name){
+ const line=document.createElement('div');line.className='nlLine';
+ name.before(line);line.append(image('nlBadge'),name)
+ }
+ if(brand.water){
+ const bg=image('nlWater');bg.style.opacity=brand.opacity/100;slip.prepend(bg)
+ }
+ }
+ const noticeSize=n=>({1:17,2:14,4:13,6:12,8:11,12:10,15:10})[n]||10;
+ const renderNotice=edNoticePreview;
+ edNoticePreview=function(printing=false){
+ const target=$('edOutput');target.classList.add("nlPrint");target.dataset.count=edVal("edCopies");
+ const ok=renderNotice(printing),out=$('edOutput'),src=logoSource();
+ if(!src||(!brand.head&&!brand.water))return ok;
+ const sheet=out.querySelector('.v9sheet');if(!sheet)return ok;
+ // Measure at the printed A4 scale rather than the phone preview's zoom.
+ sheet.style.zoom='1';
+ sheet.style.setProperty('--nlSize',(+edVal('edCopies')===1?16:+edVal('edCopies')<=6?10:7)+'mm');
+ out.querySelectorAll('.v9slip').forEach(s=>decorateSlip(s,src));
+ const overflow=v9Overflow(out);zoomSheet12();
+ if(overflow){
+ $('edWarn').textContent=L('लोगो के साथ पूरा संदेश नहीं आ रहा। पर्चियाँ या फ़ॉन्ट साइज़ कम करें।','The logo and message do not fit. Reduce copies or font size.');
+ $('edWarn').className='v9warn';return false
+ }
+ return ok
+ };
+ function logoPanel(advanced){
+ const panel=document.createElement('div');panel.className='nlBox noPrint span2';
+ panel.innerHTML=`<div class="nlTop"><b>${L('स्कूल लोगो','School logo')}</b>
+ <label class="nlFile">${L('लोगो चुनें','Choose logo')}<input type="file" accept="image/png,image/jpeg,image/webp" aria-label="School logo"></label></div>
+ <div class="nlSettings"><label><input type="checkbox" class="nlHeader"> ${L('हेडर में छोटा लोगो','Small header logo')}</label>
+ <label><input type="checkbox" class="nlBackground"> ${L('बैकग्राउंड लोगो','Background watermark')}</label></div>
+ <label class="nlSlider">${L('लोगो की गहराई','Watermark opacity')} <input type="range" min="2" max="18" step="1" aria-label="Watermark opacity"><output></output></label>
+ <div class="nlSample" hidden></div>
+ <div class="nlTop"><button type="button" class="nlRestore">${L('स्कूल का सेव लोगो','Use saved school logo')}</button>
+ <button type="button" class="nlRemove">${L('लोगो हटाएं','Remove logo')}</button></div>
+ <small role="status"></small>`;
+ const get=q=>panel.querySelector(q),file=get('input[type=file]'),header=get('.nlHeader'),water=get('.nlBackground'),slider=get('input[type=range]'),sample=get('.nlSample'),status=get('small');
+ function redraw(){
+ const src=logoSource();header.checked=brand.head;water.checked=brand.water;slider.value=brand.opacity;
+ get('output').textContent=brand.opacity+'%';get('.nlSlider').hidden=!brand.water;
+ get('.nlRestore').hidden=!badge16()||brand.custom===null;
+ get('.nlRemove').hidden=!src;
+ status.textContent=src?L('लोगो प्रिंट और PDF में दिखेगा। WhatsApp पर केवल टेक्स्ट जाएगा।','Logo settings apply to print and PDF. WhatsApp shares text only.'):L('PNG, JPG या WebP · अधिकतम 5 MB','PNG, JPG or WebP · up to 5 MB');
+ if(advanced){edNoticePreview();return}
+ sample.hidden=!src||(!brand.head&&!brand.water);
+ if(!sample.hidden){
+ const school=document.createElement('strong'),title=document.createElement('b'),text=document.createElement('div');
+ school.textContent=$('ezSchool').value.trim()||L('विद्यालय','School');
+ title.textContent=$('ezType').selectedOptions[0].textContent;
+ text.textContent=$('ezReview').hidden?L('यहाँ आपका संदेश दिखेगा।','Your message will appear here.'):$('ezBody').value;
+ sample.replaceChildren(school,title,text);decorateSlip(sample,src)
+ }
+ }
+ header.onchange=()=>{brand.head=header.checked;redraw()};
+ water.onchange=()=>{brand.water=water.checked;redraw()};
+ slider.oninput=()=>{brand.opacity=+slider.value;get('output').textContent=brand.opacity+'%';app.querySelectorAll('.nlWater').forEach(img=>img.style.opacity=brand.opacity/100)};
+ get('.nlRemove').onclick=()=>{brand.custom='';redraw()};
+ get('.nlRestore').onclick=()=>{brand.custom=null;redraw()};
+ file.onchange=async()=>{
+ const f=file.files[0];if(!f)return;file.value='';
+ if(f.size>5000000||!['image/png','image/jpeg','image/webp'].includes(f.type)){
+ status.textContent=L('5 MB तक का PNG, JPG या WebP चुनें।','Choose a PNG, JPG or WebP up to 5 MB.');return
+ }
+ file.disabled=true;status.textContent=L('लोगो लोड हो रहा है…','Loading logo…');
+ try{
+ const bitmap=await createImageBitmap(f),ratio=Math.min(1,640/Math.max(bitmap.width,bitmap.height)),c=document.createElement('canvas');
+ c.width=Math.max(1,Math.round(bitmap.width*ratio));c.height=Math.max(1,Math.round(bitmap.height*ratio));
+ c.getContext('2d').drawImage(bitmap,0,0,c.width,c.height);bitmap.close();
+ const ready=new Image();ready.src=c.toDataURL('image/png');await ready.decode();
+ if(!panel.isConnected)return;brand.custom=ready.src;
+ if(!brand.head&&!brand.water)brand.head=brand.water=true;
+ redraw()
+ }catch{status.textContent=L('यह फोटो नहीं खुली। दूसरी चुनें।','Unable to open this image. Choose another.')}
+ finally{file.disabled=false}
+ };
+ panel.refreshLogo=redraw;redraw();return panel
+ }
+ const schoolDialog=$('my16');
+ if(schoolDialog)schoolDialog.addEventListener('close',()=>{app.querySelector('.nlBox')?.refreshLogo()});
+
  const originalEditor=edNotice,originalTemplate=v9NoticeTemplate;
  edNotice=function(){
  originalEditor();addVacationOptions()
@@ -619,7 +720,9 @@ home:'अपनी कक्षा या परीक्षा चुनकर 
  for(const [value,label] of [['winter','Winter vacation / शीतकालीन अवकाश'],['summer','Summer vacation / ग्रीष्मकालीन अवकाश'],['homework','Vacation homework / गृहकार्य PDF']])select.add(new Option(label,value));
  const tools=el('div','ezRow');tools.className='row12 span2 noPrint';
  tools.append(button('Holiday dates / छुट्टी',()=>v9NoticeTemplate('holiday-hi')),button('Homework PDF',()=>v9NoticeTemplate('homework')));
- select.closest('label').after(tools)
+ select.closest('label').after(tools,logoPanel(true));
+ $('edSize').step='0.5';
+ $('edCopies').addEventListener('change',()=>{$('edSize').value=noticeSize(edVal('edCopies'));edNoticePreview()})
  };
  v9NoticeTemplate=function(type){
  if(!['winter','summer','holiday','holiday-hi','homework'].includes(type))return originalTemplate(type);
