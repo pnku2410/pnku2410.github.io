@@ -197,6 +197,8 @@ if($('desk16'))dashboard();else if($('edText')){let saved=['edSchool','edTitle',
  const q=digits(input.value.trim()),i=match(q);
  opts.replaceChildren();status.textContent='';
  if(!q){input.focus();return}
+ if(/raya|smart tools|chatbot|चैटबॉट/i.test(q))return smartStart();
+ if(/\bqr\b|\d+\s*kb|compress|summary|सारांश|zip|screenshot|whiteboard|tts|ocr|video trim/i.test(q))return smartStart(q);
  if(/news|press release|समाचार|खबर|अखबार|प्रेस विज्ञप्ति|kruti/i.test(q)){location.href='news.html';return}
  if(/\b(slc|cea|tc|letterhead|bonafide)\b|fee structure|लेटरहेड|भत्ता|प्रमाणपत्र/i.test(q)){location.href='letterhead.html';return}
  if(i>=0)return go(i,q);
@@ -204,6 +206,7 @@ if($('desk16'))dashboard();else if($('edText')){let saved=['edSchool','edTitle',
  }
  $('ezSearch').onsubmit=e=>{e.preventDefault();search()};
  input.oninput=()=>{opts.replaceChildren();status.textContent='';const q=digits(input.value),i=match(q);if(i>=0)opts.append(button(name(i)+' →',()=>go(i,q)))};
+ $('ezExamples').append(button('✦ RAYA Chat + Smart Tools',()=>smartStart(),'ezPrimary'));
  $('ezExamples').append(button(L('समाचार बनाएँ','Newspaper maker'),()=>location.href='news.html'));
  for(const s of [L('कल 10 बजे PTM','PTM tomorrow at 10 am'),L('छुट्टी का संदेश','Holiday notice'),L('फोटो से PDF','Photos to PDF')])$('ezExamples').append(button(s,()=>{input.value=s;search()}));
  for(let i=0;i<8;i++){
@@ -498,6 +501,10 @@ home:'अपनी कक्षा या परीक्षा चुनकर 
  return a
  }
  const el=(tag,cls,text)=>{const n=document.createElement(tag);n.className=cls;if(text!=null)n.textContent=text;return n};
+ function smartStart(q=''){
+ try{sessionStorage.removeItem('rayaOnce');if(q)sessionStorage.setItem('rayaOnce',q)}catch{}
+ location.href='smart.html'
+ }
  function chatHome(){
  clearInterval(clock);clearInterval(debateClock);nav16++;v9Active(0);
  const all=contacts(),by=k=>all.find(x=>x.key===k)||all[0];
@@ -511,6 +518,9 @@ home:'अपनी कक्षा या परीक्षा चुनकर 
  <div id="wcFilters"></div><div id="wcContacts"></div><div id="wcBottom"></div></div>
  <div class="wcChat"><div id="wcTitle"></div><div id="wcLog" role="log" aria-live="polite"></div><form id="wcCompose"><input id="wcInput" maxlength="500" autocomplete="off" aria-label="${L('अपना काम लिखें','Message')}" placeholder="${L('अपना काम लिखें…','Type a task…')}"></form></div>`;
  app.replaceChildren(panel);
+ const smartLink=button('✦ RAYA Chat + Smart Tools',()=>smartStart());
+ smartLink.style.cssText='margin:4px 14px 7px;border:0;border-radius:12px;background:#08695b;color:white;padding:10px;font-weight:700;flex:none';
+ panel.querySelector('.wcFind').before(smartLink);
  const list=$('wcContacts'),query=$('wcQuery'),input=$('wcInput'),feed=$('wcLog'),form=$('wcCompose');
  const iconBtn=(icon,label,fn)=>{const b=button('',fn,'wcIcon');b.title=label;b.setAttribute('aria-label',label);b.innerHTML=g16(icon);return b};
  $('wcModes').append(button(en?'हिन्दी':'English',()=>{en=!en;store15('easyLang',en?'en':'hi');chatHome()}),iconBtn('moon',L('थीम बदलें','Toggle theme'),()=>toggle15()));
@@ -575,6 +585,7 @@ home:'अपनी कक्षा या परीक्षा चुनकर 
  const choices=el('div','wcChoices');wrap.append(choices);
  const add=(title,fn)=>choices.append(button(title,fn));
  if(c.key==='raya'){
+ add('✦ RAYA Chat + Smart Tools',()=>smartStart());
  for(const i of [0,1,2,5,7])add(by(String(i)).title,()=>open(by(String(i))));
  add(L('समाचार बनाएँ','Newspaper maker'),()=>location.href='news.html');
  return
@@ -619,6 +630,7 @@ home:'अपनी कक्षा या परीक्षा चुनकर 
  input.oninput=()=>pending.set(selected,input.value);
  form.onsubmit=e=>{
  e.preventDefault();const text=input.value.trim();if(!text)return;
+ if(selected==='raya'&&!/^(pdf|notice|notices|homework|report card|paper|ptm)$/i.test(text)){pending.delete(selected);return smartStart(text)}
  const found=identify(text)|| (selected!=='raya'?by(selected):null);
  const m={text,key:found?.key};log.set(selected,[...(log.get(selected)||[]),m].slice(-10));
  pending.delete(selected);input.value='';show(m);
@@ -777,13 +789,30 @@ home:'अपनी कक्षा या परीक्षा चुनकर 
  if($('edText'))addVacationOptions();
  const officeLink=document.createElement('a');officeLink.href='letterhead.html';officeLink.className='noPrint officeLink';officeLink.textContent='SLC · '+L('लेटरहेड','Letterhead');
  const officeStyle=document.createElement('style');officeStyle.textContent='.officeLink{display:inline-block;background:#09665b;color:white!important;text-decoration:none;border-radius:10px;padding:8px 10px;font:600 13px system-ui;white-space:nowrap}@media(max-width:650px){.v9headerRight .officeLink{font-size:11px;padding:6px}}@media(max-width:445px){header .v9brand{font-size:0!important}.v9headerRight{gap:3px!important}header #install15{font-size:11px!important;padding:5px!important}}.wcHead strong{font-size:18px}.wcHead .officeLink{font-size:11px;padding:6px}@media print{.officeLink{display:none!important}}';document.head.append(officeStyle);
+ const shortcut=officeLink.cloneNode();shortcut.href='smart.html';shortcut.textContent='✦ RAYA';shortcut.classList.add('rayaQuick');document.querySelector('.v9headerRight')?.prepend(shortcut);
+ officeStyle.textContent+='@media(max-width:780px){header .rayaQuick{display:none!important}}';
  document.querySelector(".v9brand")?.setAttribute("aria-label","EduRaya");document.querySelector(".v9headerRight")?.prepend(officeLink);
  function addLinks(){for(const id of ['formL','ezForm','edText','wcModes']){
  const host=$(id);if(!host||host.dataset.office)continue;
  host.dataset.office='1';const a=officeLink.cloneNode(true);if(id!=='wcModes'){const news=a.cloneNode();news.href='news.html';news.style.margin='4px';news.textContent=L('समाचार','News maker');if(id==='edText')host.closest('label').before(news);else host.prepend(news)}if(id==='edText')host.closest('label').before(a);else host.prepend(a)
  }}
  new MutationObserver(addLinks).observe(app,{subtree:true,childList:true});addLinks();
- const direct=new URLSearchParams(location.search).get('tool');
+ const paramsR=new URLSearchParams(location.search),direct=paramsR.get('tool');
+ const quickR={mergepdf:()=>pdf13(0),splitpdf:()=>pdf13(1),smallpdf:()=>pdf13(14),cutout:()=>bg13(),scan:()=>studio()};
+ if(Object.hasOwn(quickR,direct)){quickR[direct]();return}
+ if(direct==='raya-notice'){
+ const pt=paramsR.get('kind')==='ptm';
+ notice(pt?'ptm':'holiday hindi');
+ $('ezOut').selectedIndex=({both:2,hi:0,en:1}[paramsR.get('lang')]||0);
+ $('ezDate').value=paramsR.get('day')||'';$('ezDate').dispatchEvent(new Event('input',{bubbles:true}));
+ if(pt)$('ezTime').value=paramsR.get('time')||'';
+ if($('ezForm').checkValidity()){
+ $('ezForm').requestSubmit();
+ try{const content=sessionStorage.getItem('rayaPrint');sessionStorage.removeItem('rayaPrint');if(content){$('ezBody').value=content;$('ezBody').dispatchEvent(new Event('input',{bubbles:true}))}}catch{}
+ }
+ return
+ }
+
  if(['holiday','winter','summer'].includes(direct)){notice(direct);const u=new URL(location.href);u.searchParams.delete('tool');history.replaceState(history.state,'',u.href)}
  else if($('desk16'))dashboard()
 })();
