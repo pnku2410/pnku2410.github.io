@@ -64,7 +64,7 @@ if($('desk16'))dashboard();else if($('edText')){let saved=['edSchool','edTitle',
  let en=read15('easyLang','hi')==='en', advanced=read15('advanced',false)===true;
  const L=(h,e)=>en?e:h;
  const jobs=[
- ['megaphone','नोटिस बनाएं','Notice','PTM · WhatsApp',/ptm|meeting|बैठक|मीटिंग|notice|सूचना|नोटिस|msg|message|whatsapp|संदेश|holiday|छुट्ट|अवकाश|ch+h?ut+i/],
+ ['megaphone','नोटिस बनाएं','Notice','PTM · Holiday · Homework',/ptm|meeting|बैठक|मीटिंग|notice|सूचना|नोटिस|msg|message|whatsapp|संदेश|holiday|छुट्ट|अवकाश|ch+h?ut+i/],
  ['book-open-check','रिज़ल्ट बनाएं','Report cards','Excel · PDF',/marks|result|report|रिज[़]?ल्ट|रिपोर्ट|अंक|परिणाम/],
  ['notebook-pen','पेपर बनाएं','Question paper','Set A/B · Booklet',/paper|ppr|पेपर|प्रश्न|question/],
  ['files','प्रिंट निकालें','Print','A4 · 2, 4, 6, 15',/print|प्रिंट|duplex|booklet|एक पेज|ek page/],
@@ -89,19 +89,28 @@ if($('desk16'))dashboard();else if($('edText')){let saved=['edSchool','edTitle',
  const previousClear=clearPrefs15;
  clearPrefs15=function(){advanced=false;chat=false;en=false;log.clear();pending.clear();pins=[];recents=[];for(const k of ['advanced','easyLang','easyRecent','chatMode','chatRecent','chatStars'])try{localStorage.removeItem('ed15:'+k)}catch{} clearSession();previousClear()};
  const sessionKey='edu-easy-notice';
- function clearSession(){log.clear();pending.clear();try{sessionStorage.removeItem(sessionKey)}catch{}}
+ function clearSession(){log.clear();pending.clear();try{sessionStorage.removeItem(sessionKey);sessionStorage.removeItem('eduVacationWork1');sessionStorage.removeItem('eduVacationTransfer')}catch{}}
  function saved(){try{return JSON.parse(sessionStorage.getItem(sessionKey))}catch{return null}}
  const privacy=edPrivacy;
  edPrivacy=function(){
  privacy();
  const note=app.querySelector('ul li:nth-child(2)');
- if(note)note.textContent='Easy Mode keeps the latest parent notice in this tab across reloads. Use Clear draft or Clear this session to remove it. School settings and explicitly saved notices remain in this browser until cleared in My school.';
+ if(note)note.textContent='Easy Mode keeps the latest notice and vacation homework draft in this tab across reloads. Use Clear draft or Clear this session to remove it. School settings and explicitly saved notices remain in this browser until cleared in My school.';
  const reset=Array.from(app.querySelectorAll('button')).find(b=>b.textContent.trim()==='Clear this session');
  if(reset)reset.onclick=()=>{if(confirm('Discard this tab’s notice, forms, chat and uploads?')){clearSession();location.reload()}}
  };
  const recent=()=>read15('easyRecent',[]);
  function track(i){if(i!==7)store15('easyRecent',[i,...(Array.isArray(recent())?recent():[]).filter(x=>x!==i)].slice(0,3))}
+ const winter=/winter|सर्दी|सर्दियों|शीत|विंटर|sardi/,summer=/summer|गर्मी|गर्मियों|ग्रीष्म|समर|garmi/,hw=/home\s*work|गृहकार्य|गृह कार्य|होमवर्क|होम वर्क|\bhw\b/;
+ const season=q=>winter.test(q)?'winter':summer.test(q)?'summer':'';
+ function homework(kind='',details=null){
+ const target=new URL('vacation-homework.html',location.href);
+ if(kind)target.searchParams.set('season',kind);
+ if(details)try{sessionStorage.setItem('eduVacationTransfer',JSON.stringify(details));target.searchParams.set('from','notice')}catch{}
+ location.href=target.href
+ }
  function match(q){
+ if(hw.test(q)||season(q)||/vacation|छुटि|chh?ut+iy/.test(q))return 0;
  if(/application|आवेदन|अर्जी/.test(q))return 8;
  if(/background|बैकग्राउंड/.test(q))return 11;
  if(/ppr|question paper|पेपर|प्रश्न पत्र|\bpaper\b/.test(q)&&!/print|प्रिंट/.test(q))return 2;
@@ -111,7 +120,7 @@ if($('desk16'))dashboard();else if($('edText')){let saved=['edSchool','edTitle',
  const digits=s=>s.toLowerCase().replace(/[०-९]/g,x=>x.charCodeAt(0)-2406);
  async function go(i,q=''){
  track(i);
- if(i===0)return notice(q);
+ if(i===0)return hw.test(q)?homework(season(q)):notice(q);
  if(i===2){
  const c=q.match(/(?:^|class *|कक्षा *|\s)(1[0-2]|[1-9])(?:th|st|nd|rd|वीं)?(?=\s|$)/);
  const subject=[[/math|गणित/,'Mathematics'],[/sst|social science|सामाजिक/,'Social Science'],[/science|विज्ञान/,'Science'],[/english|अंग्रेजी/,'English'],[/hindi|हिंदी/,'Hindi']].find(x=>x[0].test(q));
@@ -183,7 +192,7 @@ if($('desk16'))dashboard();else if($('edText')){let saved=['edSchool','edTitle',
  }
  };
  function notice(q,draft=null,host=app){
- const holiday=/holiday|छुट्ट|अवकाश|ch+h?ut+i/.test(q);
+ const holiday=/holiday|vacation|छुट|अवकाश|ch+h?ut+i/.test(q);
  const tomorrow=/\b(kal|tomorrow)\b|कल/.test(q),today=/\b(today|aaj)\b|आज/.test(q);
  // School dates follow IST, including during the UTC date rollover.
  const india=new Intl.DateTimeFormat('en-GB',{timeZone:'Asia/Kolkata',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
@@ -198,12 +207,16 @@ if($('desk16'))dashboard();else if($('edText')){let saved=['edSchool','edTitle',
  const hint=m&&+m[1]<=12&&!pm&&!am;
  host.innerHTML=`<section class="ez ezNotice"><div class="ezToolbar"><button id="ezBack">← ${L('होम','Home')}</button><button id="ezClassic">${L('खुद लिखें','Write my own')}</button></div>
  <form id="ezForm"><h1>${L('अभिभावकों को सूचना','Parent notice')}</h1>
- <p>${L('1 विषय चुनें　 2 जानकारी भरें　 3 जाँचें','1 Choose　 2 Fill in　 3 Review')}</p>
+ <p>${L('विषय चुनें, जानकारी भरें और संदेश जाँचें।','Choose a topic, fill in details and review.')}</p>
+ <div class="ezRow" style="margin-bottom:16px"><button type="button" id="ezHomework">${L('छुट्टियों का होमवर्क · PDF','Vacation homework · PDF')}</button></div>
  <div class="ezFields">
- <label>${L('विषय','Topic')}<select id="ezType"><option>PTM</option><option>${L('अवकाश','Holiday')}</option></select></label>
+ <label>${L('विषय','Topic')}<select id="ezType"><option>PTM</option><option>${L('अवकाश','Holiday')}</option><option>${L('शीतकालीन अवकाश','Winter vacation')}</option><option>${L('ग्रीष्मकालीन अवकाश','Summer vacation')}</option></select></label>
  <label>${L('संदेश की भाषा','Message language')}<select id="ezOut"><option>हिन्दी</option><option>English</option></select></label>
  <label class="ezWide">${L('स्कूल का नाम (वैकल्पिक)','School (optional)')}<input id="ezSchool" maxlength="100"></label>
- <label>${L('तारीख (IST)','Date (IST)')}<input type="date" id="ezDate" required></label>
+ <label class="ezWide" id="ezLengthBox">${L('छुट्टी की अवधि','Duration')}<select id="ezLength"><option value="one">${L('सिर्फ एक दिन','One day')}</option><option value="range">${L('कई दिन · से / तक','Multiple days · From / To')}</option></select></label>
+ <label><span id="ezFrom"></span><input type="date" id="ezDate" required></label>
+ <label id="ezEndBox">${L('आखिरी छुट्टी (तक)','Last holiday (through)')}<input type="date" id="ezEnd"></label>
+ <label id="ezReopenBox" class="ezWide">${L('स्कूल दोबारा खुलेगा (वैकल्पिक)','School reopens (optional)')}<input type="date" id="ezReopen"></label>
  <label id="ezTimeBox">${L('समय (IST)','Time (IST)')}<input type="time" id="ezTime"></label>
  <label class="ezWide"><span id="ezWhere"></span><input id="ezPlace" maxlength="75"></label>
  </div><p id="ezHint" role="status"></p>
@@ -213,19 +226,41 @@ if($('desk16'))dashboard();else if($('edText')){let saved=['edSchool','edTitle',
  <div class="ezRow" id="ezActions"></div><p role="status" id="ezFeedback"></p></section></section>`;
  window.scrollTo(0,0);
  $('ezBack').onclick=()=>host===app?dashboard():host.remove();if(host!==app)$('ezBack').textContent=L('बंद करें','Close');$('ezClassic').onclick=()=>edNotice();
- $('ezType').selectedIndex=holiday?1:0;$('ezOut').selectedIndex=/english|अंग्रेजी/.test(q)?1:/hindi|हिंदी/.test(q)?0:+en;
+ $('ezType').selectedIndex=season(q)==='winter'?2:season(q)==='summer'?3:holiday?1:0;
+ $('ezLength').value=season(q)?'range':'one';$('ezOut').selectedIndex=/english|अंग्रेजी/.test(q)?1:/hindi|हिंदी/.test(q)?0:+en;
  $('ezSchool').value=school16();if(today||tomorrow)$('ezDate').value=when;
  if(m)$('ezTime').value=pad(hour)+':'+(m[2]||'00');
  const info=document.createElement('p');
  info.textContent=L('इस टैब में आखिरी ड्राफ्ट रहता है। होम से हटा सकते हैं।','The latest draft stays in this tab. Clear it from Home.');
  $('ezForm').append(info);
+ const kind=()=>['','','winter','summer'][$('ezType').selectedIndex];
+ const ranged=()=>$('ezType').selectedIndex>0&&$('ezLength').value==='range';
+ function validateDates(){
+ const first=$('ezDate').value,last=ranged()?$('ezEnd').value:first,reopen=$('ezReopen').value;
+ const errors=ranged()&&first&&last&&last<first?L('आखिरी तारीख शुरू होने से पहले नहीं हो सकती।','End date cannot precede the start.'):ranged()&&first&&last===first?L('एक तारीख के लिए सिर्फ एक दिन चुनें।','Choose One day for the same date.'):'';
+ $('ezEnd').setCustomValidity(errors);
+ const invalid=$('ezType').selectedIndex&&last&&reopen&&reopen<=last?L('स्कूल खुलने की तारीख छुट्टी के बाद होनी चाहिए।','Reopening must follow the last holiday.'):'';
+ $('ezReopen').setCustomValidity(invalid);
+ $('ezHint').textContent=errors||invalid||($('ezType').selectedIndex?(first&&last?L('कुल दिन','Total days')+' · '+(1+(Date.parse(last)-Date.parse(first))/86400000):L('आखिरी तारीख भी छुट्टी में शामिल है।','The last date is included.')):hint?L('सुबह या शाम का समय जाँच लें।','Check AM or PM before continuing.'):L('तारीख और समय जाँच लें।','Please verify the date and time.'));
+ }
  const update=()=>{
  const h=$('ezType').selectedIndex;
+ $('ezLengthBox').hidden=$('ezReopenBox').hidden=!h;
+ $('ezEndBox').hidden=!ranged();$('ezEnd').required=ranged();
+ $('ezEnd').disabled=!ranged();$('ezReopen').disabled=!h;
+ $('ezFrom').textContent=ranged()?L('पहली छुट्टी (से)','First holiday (from)'):L('तारीख (IST)','Date (IST)');
+ validateDates();
  $('ezTimeBox').hidden=!!h;$('ezTime').required=!h;
  $('ezWhere').textContent=h?L('कारण (वैकल्पिक)','Reason (optional)'):L('स्थान (वैकल्पिक)','Venue (optional)');
- $('ezHint').textContent=hint&&!h?L('सुबह या शाम का समय जाँच लें।','Check AM or PM before continuing.'):L('तारीख और समय जाँच लें।','Please verify the date and time.')
  };
- update();$('ezType').onchange=()=>{$('ezPlace').value='';update()};
+ update();
+ $('ezType').onchange=()=>{$('ezPlace').value='';$('ezLength').value=kind()?'range':'one';update();save()};
+ $('ezLength').onchange=update;
+ for(const id of ['ezDate','ezEnd','ezReopen'])$(id).oninput=validateDates;
+ $('ezHomework').onclick=()=>{
+ if($('ezType').selectedIndex&&($('ezEnd').validity.customError||$('ezReopen').validity.customError||(ranged()&&($('ezDate').value||$('ezEnd').value)&&!$('ezForm').checkValidity()))){$('ezForm').reportValidity();return}
+ save();homework(kind(),{school:$('ezSchool').value,lang:$('ezOut').selectedIndex,from:$('ezType').selectedIndex?$('ezDate').value:'',to:ranged()?$('ezEnd').value:'',one:!!$('ezType').selectedIndex&&!ranged()})
+ };
  const form=$('ezForm'),review=$('ezReview'),body=$('ezBody'),actions=$('ezActions'),feedback=$('ezFeedback');
  form.onsubmit=e=>{
  e.preventDefault();
@@ -237,9 +272,13 @@ if($('desk16'))dashboard();else if($('edText')){let saved=['edSchool','edTitle',
  const hr=Number($('ezTime').value.slice(0,2));
  time=(hr<5?'रात ':hr<12?'सुबह ':hr<16?'दोपहर ':hr<19?'शाम ':'रात ')+(hr%12||12)+':'+$('ezTime').value.slice(3)+' बजे'
  }
- const title=h?(eng?'Holiday notice':'अवकाश सूचना'):(eng?'Parent–Teacher Meeting':'अभिभावक–शिक्षक बैठक');
- const msg=eng?'Dear parents,\n'+(h?'The school will remain closed on '+day+(where?' ('+where+')':'')+'.':'Please join us for a parent–teacher meeting on '+day+' at '+time+(where?' at '+where:'')+' to discuss your child’s progress.')+'\nThank you.':
- 'प्रिय अभिभावकों,\n'+(h?day+' को '+(where?where+' के कारण ':'')+'विद्यालय बंद रहेगा।':day+' को '+time+' '+(where?where+' में ':'')+'अभिभावक–शिक्षक बैठक होगी। कृपया अपने बच्चे की प्रगति पर चर्चा के लिए समय पर आएँ।')+'\nधन्यवाद।';
+ const format=id=>new Date($(id).value+'T12:00:00').toLocaleDateString(locale,{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+ const title=(eng?['Parent–Teacher Meeting','Holiday notice','Winter vacation','Summer vacation']:['अभिभावक–शिक्षक बैठक','अवकाश सूचना','शीतकालीन अवकाश','ग्रीष्मकालीन अवकाश'])[h];
+ const duration=ranged()?(eng?'from '+day+' through '+format('ezEnd'):day+' से '+format('ezEnd')+' तक'):(eng?'on '+day:day+' को');
+ const reopen=h&&$('ezReopen').value?(eng?' School will reopen on '+format('ezReopen')+'.':' विद्यालय '+format('ezReopen')+' को पुनः खुलेगा।'):'';
+ const why=[h>1?(eng?title.toLowerCase():title):'',where].filter(Boolean).join(' – ');
+ const msg=eng?'Dear parents,\n'+(h?'The school will remain closed '+duration+(why?' ('+why+')':'')+'.'+reopen:'Please join us for a parent–teacher meeting on '+day+' at '+time+(where?' at '+where:'')+' to discuss your child’s progress.')+'\nThank you.':
+ 'प्रिय अभिभावकों,\n'+(h?duration+' '+(why?why+' के कारण ':'')+'विद्यालय बंद रहेगा।'+reopen:day+' को '+time+' '+(where?where+' में ':'')+'अभिभावक–शिक्षक बैठक होगी। कृपया अपने बच्चे की प्रगति पर चर्चा के लिए समय पर आएँ।')+'\nधन्यवाद।';
  form.hidden=true;review.hidden=false;body.value=msg;feedback.textContent='';
  $('ezSummary').textContent=[school,title].filter(Boolean).join(' · ');
  const full=()=>[school,title,body.value.trim()].filter(Boolean).join('\n\n');
@@ -256,16 +295,17 @@ if($('desk16'))dashboard();else if($('edText')){let saved=['edSchool','edTitle',
  button(L('और विकल्प','More options'),()=>move(false)),
  button(L('बदलाव हटाएं','Undo edits'),()=>{body.value=msg}),
  button(L('← विवरण बदलें','← Edit details'),()=>{if(body.value!==msg&&!confirm(L('बदला हुआ संदेश फिर से बनेगा। आगे बढ़ें?','Rebuild the message and discard edits?')))return;form.hidden=false;review.hidden=true;save()}));
+ if(h)actions.append(button(L('होमवर्क PDF बनाएं','Create homework PDF'),()=>$('ezHomework').click()));
  if(host===app)body.focus();else host.scrollIntoView({block:'nearest'});save()
  }
  function save(){
- const data={values:fields.map(k=>$(k).value),message:review.hidden?null:body.value};
+ const data={values:fields.map(k=>$(k).tagName==='SELECT'?$(k).selectedIndex:$(k).value),message:review.hidden?null:body.value};
  try{sessionStorage.setItem(sessionKey,JSON.stringify(data))}catch{}
  }
- const fields=['ezType','ezOut','ezSchool','ezDate','ezTime','ezPlace'];
+ const fields=['ezType','ezOut','ezSchool','ezDate','ezTime','ezPlace','ezLength','ezEnd','ezReopen'];
  form.addEventListener('input',save);form.addEventListener('change',save);body.oninput=save;
- if(draft?.values?.length===fields.length){
- fields.forEach((k,i)=>$(k).value=draft.values[i]);update();
+ if([6,fields.length].includes(draft?.values?.length)){
+ draft.values.forEach((v,i)=>{const field=$(fields[i]);if(field.tagName==='SELECT'&&typeof v==='number')field.selectedIndex=v;else if(i===0)field.selectedIndex=v==='PTM'?0:1;else field.value=v});update();
  if(draft.message!=null&&form.checkValidity()){form.requestSubmit();body.value=draft.message;save()}
  }
  }
@@ -410,7 +450,7 @@ home:'अपनी कक्षा या परीक्षा चुनकर 
  function inlineNotice(q,draft=null){
  feed.querySelector('.wcNotice')?.remove();
  const card=el('div','wcNotice');feed.append(card);notice(q,draft,card);
- if(!draft&&$('ezDate').value&&($('ezType').selectedIndex||$('ezTime').value&&/subah|सुबह|शाम|दोपहर|shaam|sham|morning|evening|am\b|pm\b/.test(q)))$('ezForm').requestSubmit();
+ if(!draft&&$('ezLength').value!=='range'&&$('ezDate').value&&($('ezType').selectedIndex||$('ezTime').value&&/subah|सुबह|शाम|दोपहर|shaam|sham|morning|evening|am\b|pm\b/.test(q)))$('ezForm').requestSubmit();
  feed.scrollTop=feed.scrollHeight
  }
  function reply(c,q){
@@ -422,8 +462,12 @@ home:'अपनी कक्षा या परीक्षा चुनकर 
  return
  }
  if(c.i===0){
+ if(hw.test(q)){add(L('होमवर्क PDF बनाएं','Create homework PDF'),()=>homework(season(q)));return}
  add(q?L('विवरण जाँचें','Review details'):L('PTM सूचना','PTM notice'),()=>inlineNotice(q||'ptm'));
  add(L('छुट्टी का संदेश','Holiday notice'),()=>inlineNotice('holiday'));
+ add(L('शीतकालीन अवकाश','Winter vacation'),()=>inlineNotice('winter'));
+ add(L('ग्रीष्मकालीन अवकाश','Summer vacation'),()=>inlineNotice('summer'));
+ add(L('होमवर्क PDF','Homework PDF'),()=>homework(season(q)));
  add(L('खुद लिखें','Write my own'),()=>edNotice());
  if(saved())add(L('ड्राफ्ट खोलें','Resume draft'),()=>inlineNotice('',saved()))
  }else if(c.i===5){
@@ -459,7 +503,7 @@ home:'अपनी कक्षा या परीक्षा चुनकर 
  const found=identify(text)|| (selected!=='raya'?by(selected):null);
  const m={text,key:found?.key};log.set(selected,[...(log.get(selected)||[]),m].slice(-10));
  pending.delete(selected);input.value='';show(m);
- if(found?.i===0&&/कल|आज|tomorrow|today|\b(kal|aaj)\b/i.test(text))inlineNotice(digits(text));
+ if(found?.i===0&&!hw.test(digits(text))&&/कल|आज|tomorrow|today|\b(kal|aaj)\b/i.test(text))inlineNotice(digits(text));
  feed.scrollTop=feed.scrollHeight
  };
  const Voice=window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -475,5 +519,28 @@ home:'अपनी कक्षा या परीक्षा चुनकर 
  chat=true;advanced=false;store15(chatKey,true);store15('advanced',false);
  const route=new URL(location.href);route.searchParams.delete('mode');history.replaceState(history.state,'',route.href)
  }
- if($('desk16'))dashboard()
+ const originalEditor=edNotice,originalTemplate=v9NoticeTemplate;
+ edNotice=function(){
+ originalEditor();addVacationOptions()
+ };
+ function addVacationOptions(){
+ const select=app.querySelector('select[onchange*="v9NoticeTemplate"]');
+ if(!select)return;
+ for(const [value,label] of [['winter','Winter vacation / शीतकालीन अवकाश'],['summer','Summer vacation / ग्रीष्मकालीन अवकाश'],['homework','Vacation homework / गृहकार्य PDF']])select.add(new Option(label,value));
+ const tools=el('div','ezRow');tools.className='row12 span2 noPrint';
+ tools.append(button('Holiday dates / छुट्टी',()=>v9NoticeTemplate('holiday-hi')),button('Homework PDF',()=>v9NoticeTemplate('homework')));
+ select.closest('label').after(tools)
+ };
+ v9NoticeTemplate=function(type){
+ if(!['winter','summer','holiday','holiday-hi','homework'].includes(type))return originalTemplate(type);
+ if($('edText')?.value.trim()&&!confirm(L('वर्तमान संदेश छोड़कर आगे बढ़ें?','Leave the current message?')))return;
+ const school=$('edSchool')?.value||school16();
+ if(type==='homework')return homework('',{school,lang:+en});
+ notice(type+(type==='holiday'?' english':type==='holiday-hi'?' hindi':''));
+ $('ezSchool').value=school
+ };
+ if($('edText'))addVacationOptions();
+ const direct=new URLSearchParams(location.search).get('tool');
+ if(['holiday','winter','summer'].includes(direct)){notice(direct);const u=new URL(location.href);u.searchParams.delete('tool');history.replaceState(history.state,'',u.href)}
+ else if($('desk16'))dashboard()
 })();
