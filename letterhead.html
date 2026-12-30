@@ -9,7 +9,17 @@ section{background:white;border:1px solid #dae4eb;border-radius:18px;padding:18p
 @page{size:A4;margin:17mm}
 @media print{header,main>div,aside>*:not(article){display:none!important}main,aside,article,body{display:block;position:static;margin:0;padding:0;background:white;box-shadow:none;aspect-ratio:auto}article{font-size:12.5pt}#head img{width:21mm}h3{break-after:avoid}#body{orphans:3;widows:3}}
 </style>
-<header><a href="./">← EduRaya</a><b id="banner"></b><a href="news.html">समाचार / News</a><button id="lang"></button></header>
+<style media="screen">
+body>header,body>header.top,body>nav.rayaNav{background:linear-gradient(118deg,#090f2d,#251d72 68%,#6241d9)!important;color:white!important;border:0!important;box-shadow:0 6px 24px #19104920}
+body>header a,body>header.top a,body>nav.rayaNav a{color:white!important;font-weight:650}
+body>header a:first-child,body>nav.rayaNav a:first-child{border-radius:12px;background:#ffffff18;padding:7px 10px}
+body>header a:first-child:hover,body>nav.rayaNav a:first-child:hover{background:#ffffff32}
+body>header button{background:#ffffff1f!important;color:white!important;border-color:#ffffff48!important}
+body>main>section,body>main>aside,body>main>form,body>main>div>section{border-radius:20px;box-shadow:0 6px 26px #271d6b0e}
+@media(prefers-color-scheme:light){body:not([data-theme=dark]){background:linear-gradient(128deg,#e4e6ff,#f6f5ff 64%,#ebe1ff) fixed}}
+body main button.main,body main button.primary{background:#583adb!important;color:white!important}
+body :is(input,select,textarea):focus-visible{outline:2px solid #8765ed;outline-offset:2px}
+</style><header><a href="./">← Dashboard</a><b id="banner"></b><a href="news.html">समाचार / News</a><button id="lang"></button></header>
 <main><div><section><h2 id="step"></h2><input type="search" id="q" aria-label="Search templates"><select id="group" aria-label="Category"></select><select id="pick" aria-label="Template"></select><div id="results"></div></section>
 <section><div class="row"><h2 id="info"></h2><button id="clear"></button></div><div id="schoolFields" class="grid"></div><label id="logoLabel"><input type="checkbox" checked id="logoOn"> <span id="logoText"></span></label><input type="file" id="file" aria-label="Logo" accept="image/png,image/jpeg,image/webp"><div id="fields" class="grid"></div><details><summary id="edit"></summary><input id="heading" aria-label="Title"><textarea rows="9" id="draft" aria-label="Template text"></textarea><small id="tip"></small><br><button id="reset"></button></details></section></div>
 <aside><div class="row" id="actions"><b id="preview"></b><button id="copy"></button><button id="print" class="primary"></button></div><div role="status" id="status"></div><article><div id="head"><img id="logo" hidden alt=""><div><h1 id="school"></h1><div id="address"></div></div></div><div id="meta"><span id="ref"></span><span id="issued"></span></div><h3 id="title"></h3><div id="identity"></div><div id="body"></div><div id="sig"></div></article><div id="note"></div></aside></main>
