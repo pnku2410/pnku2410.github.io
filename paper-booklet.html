@@ -1,5 +1,15 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="description" content="Create exact-source, editable Set A and Set B school exams with A4 PDF and A5 folded booklet layouts. Free, local question paper maker from EduRaya."><title>Question Paper & Booklet Maker · EduRaya</title><link rel="canonical" href="https://pnku2410.github.io/paper-booklet.html"><link rel="icon" href="icon-192.png"><link rel="stylesheet" href="paper-booklet.css"><script defer src="paper-booklet-core.js"></script><script defer src="paper-booklet-render.js"></script><script defer src="paper-booklet.js"></script></head><body>
-<header class="top"><a class="brand" href="./"><img src="icon-192.png" alt=""> EduRaya</a><div class="topright"><a href="./?tool=paper">Classic paper tool</a><button id="theme" type="button" aria-label="Toggle dark mode">◐</button></div></header>
+<style media="screen">
+body>header,body>header.top,body>nav.rayaNav{background:linear-gradient(118deg,#090f2d,#251d72 68%,#6241d9)!important;color:white!important;border:0!important;box-shadow:0 6px 24px #19104920}
+body>header a,body>header.top a,body>nav.rayaNav a{color:white!important;font-weight:650}
+body>header a:first-child,body>nav.rayaNav a:first-child{border-radius:12px;background:#ffffff18;padding:7px 10px}
+body>header a:first-child:hover,body>nav.rayaNav a:first-child:hover{background:#ffffff32}
+body>header button{background:#ffffff1f!important;color:white!important;border-color:#ffffff48!important}
+body>main>section,body>main>aside,body>main>form,body>main>div>section{border-radius:20px;box-shadow:0 6px 26px #271d6b0e}
+@media(prefers-color-scheme:light){body:not([data-theme=dark]){background:linear-gradient(128deg,#e4e6ff,#f6f5ff 64%,#ebe1ff) fixed}}
+body main button.main,body main button.primary{background:#583adb!important;color:white!important}
+body :is(input,select,textarea):focus-visible{outline:2px solid #8765ed;outline-offset:2px}
+</style><header class="top"><a class="brand" href="./"><img src="icon-192.png" alt=""> EduRaya</a><div class="topright"><a href="./?tool=paper">Classic paper tool</a><button id="theme" type="button" aria-label="Toggle dark mode">◐</button></div></header>
 <main><div class="hero"><div><div class="eyebrow">TEACHER WORKSPACE</div><h1>Question Paper &amp; Booklet</h1><p>Choose your questions, build balanced sets and print a ready-to-fold exam.</p></div><button id="demo" class="secondary">Try with sample questions</button></div>
 <nav class="steps" aria-label="Steps"><button data-step="1" aria-current="step"><b>1</b> Exam setup</button><button data-step="2"><b>2</b> Question bank</button><button data-step="3"><b>3</b> Review &amp; print</button></nav>
 <div class="status" id="status" role="status" aria-live="polite" hidden></div>
