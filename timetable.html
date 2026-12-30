@@ -1,0 +1,226 @@
+<!doctype html><html lang="hi"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Teacher Timetable & Daily Adjustment • EduRaya</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f2fc;color:#192143;font:15px/1.5 system-ui, sans-serif;--card:white;--line:#dce0f0;--sub:#586384;--tint:#f4f3ff;--accent:#5136bf}
+header{background:linear-gradient(118deg,#090f2d,#281f79 65%,#6541e3);color:white;padding:20px max(4%,(100% - 1080px)/2) 32px}
+a{color:inherit;text-decoration:none}header a{font-weight:bold}header small{color:#e9e6ff}h1{font-size:clamp(23px,4vw,32px);letter-spacing:-.8px;margin:20px 0 2px}h2{font-size:19px;margin:0 0 8px}p{margin:4px 0 14px;color:var(--sub)}main{width:min(1080px,94%);margin:-17px auto 60px}
+nav,section,details{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:clamp(14px,3vw,24px);margin-bottom:14px;box-shadow:0 5px 18px #18227108}
+nav,.row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}nav{padding:6px}nav button{flex:1;padding:10px 3px;font-size:14px;border:0;background:none}
+button,input,select,textarea{border:1px solid var(--line);padding:10px;border-radius:10px;color:inherit;background:var(--card);font:inherit;max-width:100%;min-width:0}button,summary{cursor:pointer;font-weight:650}button:hover{border-color:var(--accent)}.primary,[aria-selected=true]{background:#5435cb;color:white;border-color:transparent}.wa{background:#08704f;color:white}.red{color:#bc3449}.row>label{flex:1 1 145px}label{display:block;font-size:14px;font-weight:600}label input:not([type=checkbox]),label select{display:block;width:100%;margin-top:4px;font-size:16px;font-weight:400}input[type=checkbox]{width:18px;height:18px;vertical-align:middle;accent-color:#563ada}fieldset{border:0;padding:0;margin:14px 0}legend{font-weight:650;padding:0 0 6px}.chip{padding:7px 12px;border-radius:10px;background:var(--tint);display:inline-block}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:9px;margin:14px 0}.grid label{background:var(--tint);padding:10px;border-radius:10px}.grid select{padding:8px 3px}.grid label:has(select:disabled){opacity:.55}
+small,#saveState{color:var(--sub)}header small{color:#e3e3ff}.between{justify-content:space-between}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;margin:12px 0}td,th{padding:11px 8px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}th{background:var(--tint);font-size:13px}#roster td:first-child,#roster th:first-child{position:sticky;left:0;background:var(--card);min-width:120px;max-width:210px}#roster td:not(:first-child){min-width:56px}.muted{color:var(--sub)}.warn{color:#aa4e0b;background:#fff3d9;border-radius:8px;padding:4px 9px}.ok{color:#00604e;background:#dcfbef;border-radius:8px;padding:4px 9px}#absences{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(205px,100%),1fr));gap:8px}#absences label{background:var(--tint);padding:10px;border-radius:12px;overflow-wrap:anywhere}#absences label:has(select.absent){box-shadow:inset 0 0 0 2px #e98250}
+textarea{width:100%;min-height:180px}summary{color:var(--accent)}details[open] summary{margin-bottom:14px}#result td select{width:100%}#result td:last-child{width:34%}.printOnly,[hidden]{display:none!important}button:disabled{opacity:.5;cursor:default}#saveState{margin:10px 0;font-size:13px}#saveState.red{color:#b83245}#error{color:#c63546;font-weight:bold}#error:empty{display:none}
+@media(max-width:640px){.grid{grid-template-columns:1fr 1fr}#result th,#result td{font-size:13px;padding:8px 3px}#result select{padding:8px 1px;font-size:14px}#result td:last-child{width:35%}.chip{padding:6px 7px}nav button{font-size:13px}header{padding-top:14px}#absences{grid-template-columns:1fr 1fr}#absences select{font-size:14px}#absences label{min-width:0}.row>label{flex-basis:130px}}
+@media(prefers-color-scheme:dark){body{background:#0e1229;color:#f0efff;--card:#1b2040;--line:#353e62;--sub:#c0c5e3;--tint:#262c55;--accent:#c5baff;color-scheme:dark}.red,#error{color:#ff9d99}}
+@page{size:A4;margin:14mm}@media print{header,nav,details,#saveState,.noPrint,#result select{display:none!important}.printOnly{display:block!important}body,section,main{background:white;color:black;box-shadow:none;border:0;margin:0;padding:0;width:100%;font-size:11pt}body{--card:white;--line:#555;--sub:black;--tint:white}.scroll{overflow:visible}tr{break-inside:avoid}th,td{border:1px solid #333;padding:6px}#roster td:first-child,#roster th:first-child{position:static;min-width:0}#roster td:not(:first-child){min-width:0}.ok,.warn{color:black;background:white}}
+</style>
+<header><div class="row between"><a href="./">← EduRaya</a><button id="demo" style="background:#ffffff17;color:white">Try demo</button></div><h1>Teacher Timetable</h1><small>Classes 6–9　·　8 periods　·　Daily adjustment</small></header>
+<main>
+<nav><button id="regular" aria-selected="true">साप्ताहिक टाइमटेबल</button><button id="daily" aria-selected="false">Daily duty / अनुपस्थिति</button></nav>
+<div id="saveState" role="status"></div>
+<details class="noPrint"><summary>School & period timings · समय बदलें</summary><label>School name<input id="school" maxlength="90"></label><p>हर पीरियड शुरू होने का समय भरें। ये समय सभी दिनों के लिए हैं।</p><div class="grid" id="times"></div><button id="setTime" class="primary">Save timings</button></details>
+<div id="week">
+<section><div class="row between"><h2>Class allocation</h2><select id="day" aria-label="Weekday"></select></div>
+<p>नाम पर क्लिक करके उस दिन के पीरियड बदलें। F = Free, — = उपलब्ध नहीं।</p>
+<div class="scroll"><table id="roster"></table></div><div class="row noPrint"><button id="new" class="primary">＋ Add teacher</button><button onclick="print()">Print / PDF</button><button id="toDaily">Daily duty →</button></div></section>
+<section class="noPrint" id="editor"><h2 id="formTitle"></h2>
+<form id="teacher"><div class="row"><label>Teacher name<input id="name" required maxlength="50" placeholder="Teacher name"></label><label>Subject<input id="subject" maxlength="40" placeholder="Maths"></label></div>
+<fieldset><legend>कौन सी कक्षाएँ ले सकते हैं?</legend><div id="classes" class="row"></div></fieldset>
+<div class="row"><label>Availability<select id="shift"><option value="full">Full day · P1–8</option><option value="am">Morning · P1–4</option><option value="pm">Evening · P5–8</option></select></label><label>Arrival time<input id="arrival" type="time" required></label><label>कम से कम फ्री पीरियड<select id="free"></select></label></div>
+<p>कक्षा की अनुमति, नाम और विषय पूरे सप्ताह के लिए हैं। शिफ्ट, आगमन और पीरियड नीचे चुने दिनों पर लागू होंगे।</p>
+<div class="grid" id="slots"></div>
+<p id="capacity"></p>
+<fieldset><legend>Apply to days</legend><div class="row" id="apply"></div></fieldset>
+<p id="error" role="alert"></p><div class="row"><button class="primary">Save teacher</button><button type="button" id="cancel">Clear form</button><button type="button" class="red" id="remove">Remove teacher</button></div></form></section></div>
+<div id="cover" hidden>
+<section class="noPrint"><div class="row between"><h2>कौन अनुपस्थित है?</h2><input id="date" aria-label="Duty date" type="date"></div>
+<p id="dateNote"></p><div id="absences"></div><p>केवल उस कक्षा के लिए चुने गए, समय पर उपलब्ध और फ्री शिक्षक ही लगेंगे। एक शिक्षक की एक समय में एक ही ड्यूटी लगेगी।</p>
+<label><input type="checkbox" id="relax"> आज ज़रूरत पड़ने पर सुरक्षित रखे फ्री पीरियड भी इस्तेमाल करें</label></section>
+<section><h2 id="title"></h2><div id="stats" class="row"></div>
+<div class="scroll"><table id="result"></table></div><p id="hint"></p>
+<div class="row noPrint" id="actions"><button id="share" class="wa">Share on WhatsApp</button><button id="copy">Copy table</button><button onclick="print()">Print / PDF</button><button id="auto">Reset to auto</button></div></section>
+<details><summary>WhatsApp preview</summary><textarea readonly id="preview"></textarea></details></div>
+</main>
+<script>
+'use strict';
+const $=id=>document.getElementById(id), periods=[0,1,2,3,4,5,6,7],grades=['6','7','8','9'],days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],key='eduraya.duty.1';
+const el=(tag,text,parent,cls)=>{let n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;if(parent)parent.append(n);return n};
+const opts=(s,items,value)=>{s.replaceChildren();for(let [v,t] of items)s.add(new Option(t,v));s.value=value};
+function tick(host,text,v,on){const l=el('label',null,$(host),'chip'),b=el('input',null,l);b.type='checkbox';b.value=v;b.checked=on;l.append(' '+text)}
+const checked=host=>Array.from($(host).querySelectorAll(':checked'),x=>x.value);
+const today=new Date().toLocaleDateString('sv-SE',{timeZone:'Asia/Kolkata'}),weekday=d=>(new Date(d+'T12:00:00').getDay()+6)%7;
+$('date').value=today;opts($('day'),days.map((v,i)=>[i,v]),weekday(today));
+const initial=()=>({times:['08:00','08:40','09:20','10:00','11:00','11:40','12:20','13:00'],school:'',staff:[],dates:{}});
+let data=initial(),demo=false,editing='',message='',blocked=false;
+try{let d=JSON.parse(localStorage.getItem(key));if(d)data=d;else data.school=JSON.parse(localStorage.getItem('ed15:school'))||''}catch{blocked=true}
+function status(){ $('saveState').textContent=demo?'DEMO · नमूना डेटा अलग है। Exit demo से अपने रिकॉर्ड पर लौटें।':blocked?'सेव नहीं हुआ। Browser storage जाँचें।':'इस ब्राउज़र में सेव होता है। WhatsApp पर भेजने से पहले ड्यूटी जाँचें।';$('saveState').className=blocked?'red':''}
+function save(){if(!demo&&!blocked)try{localStorage.setItem(key,JSON.stringify(data))}catch{blocked=true}status()}
+const day=()=>+$('day').value,active=(s,p,t=data.times)=>!!s&&(s.shift==='full'||(s.shift==='am')===(p<4))&&s.arrival<=t[p],num=p=>'P'+(p+1);
+const base=()=>({shift:'full',arrival:data.times[0],free:1,slots:periods.map(()=> '')});
+function timings(){
+ $('school').value=data.school;$('times').replaceChildren();data.times.forEach((v,p)=>{let f=el('input',null,el('label',num(p),$('times')));f.type='time';f.value=v})
+}
+$('setTime').onclick=()=>{
+ const t=Array.from($('times').querySelectorAll('input'),x=>x.value);
+ if(t.some((v,i)=>!v||(i&&v<=t[i-1])))return alert('P1 से P8 तक समय बढ़ते क्रम में भरें।');
+ const staff=structuredClone(data.staff);
+ for(let teacher of staff)for(let s of teacher.week)if(s){
+ let start=s.shift==='pm'?4:0;if(s.arrival===data.times[start])s.arrival=t[start];
+ if(s.slots.some((c,p)=>c&&!active(s,p,t))||periods.filter(p=>active(s,p,t)&&!s.slots[p]).length<s.free)return alert(teacher.name+' की उपलब्धता से समय नहीं मिल रहा।')
+ }
+ data.staff=staff;data.school=$('school').value.trim();data.times=t;save();render();$('setTime').closest('details').open=false
+};
+function drawSlots(values){
+ const s={shift:$('shift').value,arrival:$('arrival').value};$('slots').replaceChildren();
+ const permitted=checked('classes');
+ for(const p of periods){let sel=el('select',null,el('label',num(p)+' · '+data.times[p],$('slots')));sel.disabled=!active(s,p);
+ opts(sel,[['',sel.disabled?'—':'Free'],...permitted.map(c=>[c,'Class '+c])],sel.disabled?'':permitted.includes(values[p])?values[p]:'')}
+ count()
+}
+const slots=()=>Array.from($('slots').querySelectorAll('select'),x=>x.value);
+function count(){const f=Array.from($('slots').querySelectorAll('select')).filter(x=>!x.disabled&&!x.value).length;$('capacity').textContent=f+' free · '+Math.max(0,f-+$('free').value)+' available for adjustment'}
+function edit(t){
+ editing=t?.id||'';const s=t?.week[day()]||base();
+ $('formTitle').textContent=(t?'Edit teacher':'Add teacher')+' · '+days[day()];$('remove').hidden=!t;
+ $('name').value=t?.name||'';$('subject').value=t?.subject||'';$('classes').replaceChildren();
+ grades.forEach(c=>tick('classes','Class '+c,c,t?t.allowed.includes(c):true));
+ $('apply').replaceChildren();days.forEach((d,i)=>tick('apply',d.slice(0,3),i,t?i===day():i<6||i===day()));
+ $('shift').value=s.shift;$('arrival').value=s.arrival;opts($('free'),periods.map(i=>[i,i+' free']),s.free);
+ $('error').textContent='';drawSlots(s.slots)
+}
+$('classes').onchange=()=>drawSlots(slots());$('arrival').onchange=()=>drawSlots(slots());$('slots').onchange=$('free').onchange=count;
+$('shift').onchange=()=>{$('arrival').value=data.times[$('shift').value==='pm'?4:0];drawSlots(slots())};
+function fail(m){$('error').textContent=m}
+$('teacher').onsubmit=e=>{
+ e.preventDefault();const name=$('name').value.trim(),allowed=checked('classes'),apply=checked('apply').map(Number);
+ if(!name||!allowed.length||!apply.length)return fail('नाम, कक्षा और दिन चुनें।');
+ if(data.staff.some(t=>t.id!==editing&&t.name.toLowerCase()===name.toLowerCase()))return fail('इस नाम का शिक्षक पहले से है। नाम में अंतर रखें।');
+ const s={shift:$('shift').value,arrival:$('arrival').value,free:+$('free').value,slots:slots()};
+ if(!periods.some(p=>active(s,p))||periods.filter(p=>active(s,p)&&!s.slots[p]).length<s.free)return fail('फ्री पीरियड या आगमन का समय जाँचें।');
+ let week=structuredClone(data.staff.find(t=>t.id===editing)?.week||days.map(()=>null));
+ for(const d of apply){for(const p of periods)if(s.slots[p]){
+ const other=data.staff.find(t=>t.id!==editing&&t.week[d]?.slots[p]===s.slots[p]);
+ if(other)return fail(days[d]+' '+num(p)+' · Class '+s.slots[p]+' पहले से '+other.name+' को दी गई है।')
+ }week[d]=structuredClone(s)}
+ if(week.some(w=>w?.slots.some(c=>c&&!allowed.includes(c))))return fail('दूसरे दिन में यह कक्षा अभी भी लगी है। पहले वह पीरियड बदलें।');
+ const t={id:editing||crypto.randomUUID(),name,subject:$('subject').value.trim(),allowed,week};
+ if(editing)data.staff[data.staff.findIndex(x=>x.id===editing)]=t;else data.staff.push(t);
+ $('day').value=apply.includes(day())?day():apply[0];save();render();$('roster').scrollIntoView({block:'center'})
+};
+$('remove').onclick=()=>{if(confirm('इस शिक्षक का पूरे सप्ताह का टाइमटेबल हटाएँ?')){data.staff=data.staff.filter(t=>t.id!==editing);save();render()}};
+$('new').onclick=$('cancel').onclick=()=>{edit();$('name').focus()};
+function roster(){
+ const table=$('roster');table.replaceChildren();let r=el('tr',null,table);
+ for(const v of ['Teacher · '+days[day()],...periods.map(p=>num(p)+' '+data.times[p]),'Free'])el('th',v,r);
+ for(const t of data.staff){
+ let s=t.week[day()];r=el('tr',null,table);const cell=el('td',null,r),b=el('button',t.name,cell,'noPrint');el('strong',t.name,cell,'printOnly');el('small',t.subject+' · '+(s?s.arrival:'Off'),el('div',null,cell));
+ b.onclick=()=>{edit(t);$('editor').scrollIntoView({block:'start'})};
+ for(const p of periods)el('td',!active(s,p)?'—':s.slots[p]||'F',r,s?.slots[p]?'':'muted');
+ el('td',periods.filter(p=>active(s,p)&&!s.slots[p]).length,r)
+ }
+ if(!data.staff.length)el('td','पहले शिक्षक जोड़ें या Try demo देखें।',el('tr',null,table)).colSpan=10
+}
+const date=()=>$('date').value||today,record=()=>data.dates[date()]??={absent:{},pins:{},relax:false};
+const away=(v,p)=>v==='full'||v===(p<4?'am':'pm');
+function attendance(){
+ const d=weekday(date()),rec=record();$('dateNote').textContent=days[d]+' · अनुपस्थिति चुनते ही नीचे ड्यूटी बनेगी।';$('absences').replaceChildren();
+ $('relax').checked=rec.relax;
+ for(const t of data.staff.filter(x=>x.week[d])){
+ const sel=el('select',null,el('label',t.name,$('absences')));
+ opts(sel,[['','Present'],['full','Absent · Full'],['am','Absent · P1–4'],['pm','Absent · P5–8']],rec.absent[t.id]||'');
+ sel.classList.toggle('absent',!!sel.value);
+ sel.onchange=()=>{rec.absent[t.id]=sel.value;sel.classList.toggle('absent',!!sel.value);allocate();save()}
+ }
+ if(!$('absences').children.length)el('p','इस दिन के लिए पहले टाइमटेबल भरें।',$('absences'));allocate()
+}
+// Minimum-cost maximum flow. One seat per teacher and period, with progressively costlier daily loads.
+function solve(jobs,candidates,can,rec){
+ let used=new Set(),load={},out={};
+ const seat=(id,p)=>id+'_'+p;
+ for(const j of jobs){
+ const id=rec.pins[j.key];if(id===undefined)continue;
+ if(id===''){out[j.key]='';continue}
+ const c=candidates.find(x=>x.id===id);
+ if(!c||!can(c,j)||used.has(seat(id,j.p))||(load[id]||0)>=c.limit){delete rec.pins[j.key];continue}
+ used.add(seat(id,j.p));load[id]=(load[id]||0)+1;out[j.key]=id
+ }
+ const graph=new Map();
+ function edge(a,b,cost=0){
+ if(!graph.has(a))graph.set(a,[]);if(!graph.has(b))graph.set(b,[]);
+ const x={to:b,cost,cap:1},y={to:a,cost:-cost,cap:0};x.rev=y;y.rev=x;graph.get(a).push(x);graph.get(b).push(y);return x
+ }
+ for(const c of candidates){
+ for(let k=load[c.id]||0;k<c.limit;k++)edge(c.id,'end',k*100);
+ for(const p of periods)if(!used.has(seat(c.id,p)))edge(seat(c.id,p),c.id)
+ }
+ const links=[];
+ for(const j of jobs)if(!(j.key in out)){
+ edge('start',j.key);
+ for(const c of candidates)if(can(c,j)&&!used.has(seat(c.id,j.p)))links.push([j.key,c.id,edge(j.key,seat(c.id,j.p),c.subject&&c.subject.toLowerCase()===j.t.subject.toLowerCase()?0:1)])
+ }
+ while(graph.has('start')){
+ const dist=new Map([['start',0]]),prev=new Map(),q=['start'];
+ for(let i=0;i<q.length;i++){
+ const u=q[i];for(const e of graph.get(u))if(e.cap&&dist.get(u)+e.cost<(dist.get(e.to)??Infinity)){dist.set(e.to,dist.get(u)+e.cost);prev.set(e.to,e);q.push(e.to)}
+ }
+ if(!prev.has('end'))break;
+ for(let v='end';v!=='start';){const e=prev.get(v);e.cap--;e.rev.cap++;v=e.rev.to}
+ }
+ for(const [k,id,e] of links)if(!e.cap)out[k]=id;
+ return out
+}
+function allocate(){
+ const d=weekday(date()),rec=record(),jobs=[],candidates=[];
+ for(const t of data.staff){
+ const s=t.week[d];if(!s)continue;
+ const free=[];
+ for(const p of periods)if(active(s,p)){
+ if(away(rec.absent[t.id],p)){if(s.slots[p])jobs.push({p,t,grade:s.slots[p],key:'job'+t.id+'-'+p+'-'+s.slots[p]})}
+ else if(!s.slots[p])free.push(p)
+ }
+ const limit=free.length-(rec.relax?0:s.free);if(limit>0)candidates.push({...t,free,limit})
+ }
+ jobs.sort((a,b)=>a.p-b.p||a.grade-b.grade);
+ const can=(c,j)=>c.allowed.includes(j.grade)&&c.free.includes(j.p);
+ const result=solve(jobs,candidates,can,rec),missing=jobs.filter(j=>!result[j.key]).length;
+ const table=$('result');table.replaceChildren();$('stats').replaceChildren();
+ const stamp=date().split('-').reverse().join('/')+' · '+days[d];
+ $('title').textContent=(demo?'DEMO · ':'')+(data.school?data.school+' · ':'')+'Daily adjustment · '+stamp;
+ el('span',jobs.length+' periods',$('stats'),'chip');el('span',(jobs.length-missing)+' assigned',$('stats'),'ok');el('span',missing+' pending',$('stats'),missing?'warn':'chip');
+ const rows=['*'+$('title').textContent+'*',jobs.length+' periods • '+missing+' pending','', '*Period | Class | Absent → Duty*'];
+ let tr=el('tr',null,table);for(const text of ['Period','Class','Absent','Duty teacher'])el('th',text,tr);
+ for(const j of jobs){
+ const id=result[j.key]||'',name=candidates.find(c=>c.id===id)?.name||'PENDING';
+ tr=el('tr',null,table);el('small',data.times[j.p],el('div',null,el('td',num(j.p),tr)));el('td',j.grade,tr);
+ el('small',j.t.subject,el('div',null,el('td',j.t.name,tr)));
+ const cell=el('td',null,tr),sel=el('select',null,cell);sel.setAttribute('aria-label',num(j.p)+' Class '+j.grade+' duty');
+ const choices=candidates.filter(c=>can(c,j)&&!jobs.some(k=>k!==j&&k.p===j.p&&rec.pins[k.key]===c.id)&&jobs.filter(k=>k!==j&&rec.pins[k.key]===c.id).length<c.limit);
+ opts(sel,[['auto','↻ Auto'],['','Pending'],...choices.map(c=>[c.id,c.name])],id);if(!id)sel.className='warn';
+ el('span',name,cell,'printOnly');if(j.key in rec.pins)el('small','Manual',cell,'noPrint');
+ sel.onchange=()=>{if(sel.value==='auto')delete rec.pins[j.key];else rec.pins[j.key]=sel.value;allocate();save()};
+ rows.push(num(j.p)+' '+data.times[j.p]+' | '+j.grade+' | '+j.t.name+(j.t.subject?' ('+j.t.subject+')':'')+' → '+name)
+ }
+ $('hint').textContent=!jobs.length?'चुने हुए दिन और अनुपस्थिति में कोई पीरियड खाली नहीं हुआ।':missing?'Pending वाली कक्षाओं के लिए ड्यूटी तय करना बाकी है।':'सभी खाली पीरियड के लिए ड्यूटी लगी है।';
+ if(jobs.length)el('p','नाम चुनकर ड्यूटी बदलें। बाकी Auto ड्यूटी फिर से बँट सकती हैं।',$('hint'),'noPrint');
+ $('actions').hidden=!jobs.length;message=jobs.length?rows.join('\n'):'';$('preview').value=message
+}
+$('date').onchange=()=>{if(!$('date').value)$('date').value=today;attendance()};
+$('relax').onchange=()=>{record().relax=$('relax').checked;allocate();save()};
+$('auto').onclick=()=>{record().pins={};allocate();save()};
+$('share').onclick=()=>{const u='https://wa.me/?text='+encodeURIComponent(message);if(u.length>7600){alert('लंबी टेबल के लिए Copy table इस्तेमाल करें।');return}window.open(u,'_blank','noopener,noreferrer')};
+$('copy').onclick=async()=>{try{await navigator.clipboard.writeText(message);$('copy').textContent='Copied ✓';setTimeout(()=>$('copy').textContent='Copy table',1600)}catch{$('preview').closest('details').open=true;$('preview').select();document.execCommand('copy')}};
+function tab(daily){
+ $('week').hidden=daily;$('cover').hidden=!daily;$('daily').setAttribute('aria-selected',daily);$('regular').setAttribute('aria-selected',!daily);if(daily)attendance();
+ window.scrollTo(0,0)
+}
+function render(){status();timings();roster();edit();if(!$('cover').hidden)attendance()}
+$('daily').onclick=$('toDaily').onclick=()=>tab(true);$('regular').onclick=()=>tab(false);$('day').onchange=()=>{roster();edit()};
+$('demo').onclick=()=>{
+ if(demo){location.reload();return}
+ demo=true;data=initial();data.school='Sample School';$('demo').textContent='Exit demo';
+ [['Asha','Maths','full','6789----'],['Kiran','English','am','76------'],['Ravi','Science','pm','----987-'],['Neha','Hindi','full','--96-8--'],['Aman','Art','full','------8-']].forEach(([name,subject,shift,pattern],i)=>{
+ data.staff.push({id:'demo'+i,name,subject,allowed:grades,week:days.map(()=>({shift,arrival:data.times[shift==='pm'?4:0],free:1,slots:[...pattern].map(c=>c==='-'?'':c)}))})
+ });
+ record().absent.demo0='full';render();tab(true)
+};
+render();tab(location.hash==='#daily')
+</script></html>
