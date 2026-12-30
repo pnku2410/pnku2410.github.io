@@ -12,8 +12,11 @@ textarea{width:100%;min-height:180px}summary{color:var(--accent)}details[open] s
 @media(max-width:640px){.grid{grid-template-columns:1fr 1fr}#result th,#result td{font-size:13px;padding:8px 3px}#result select{padding:8px 1px;font-size:14px}#result td:last-child{width:35%}.chip{padding:6px 7px}nav button{font-size:13px}header{padding-top:14px}#absences{grid-template-columns:1fr 1fr}#absences select{font-size:14px}#absences label{min-width:0}.row>label{flex-basis:130px}}
 @media(prefers-color-scheme:dark){body{background:#0e1229;color:#f0efff;--card:#1b2040;--line:#353e62;--sub:#c0c5e3;--tint:#262c55;--accent:#c5baff;color-scheme:dark}.red,#error{color:#ff9d99}}
 @page{size:A4;margin:14mm}@media print{header,nav,details,#saveState,.noPrint,#result select{display:none!important}.printOnly{display:block!important}body,section,main{background:white;color:black;box-shadow:none;border:0;margin:0;padding:0;width:100%;font-size:11pt}body{--card:white;--line:#555;--sub:black;--tint:white}.scroll{overflow:visible}tr{break-inside:avoid}th,td{border:1px solid #333;padding:6px}#roster td:first-child,#roster th:first-child{position:static;min-width:0}#roster td:not(:first-child){min-width:0}.ok,.warn{color:black;background:white}}
-.entry{display:grid;grid-template-columns:minmax(65px,22%) 1fr auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.entry button{white-space:normal;overflow-wrap:anywhere}#planError,#planStatus{margin:12px 0;font-weight:650}#proposal td{min-width:100px}#proposal th{white-space:nowrap}#proposal details{padding:8px}#planForm details{box-shadow:none}#planForm label{min-width:0}#sayAbsent{background:var(--tint);padding:14px;border-radius:14px;margin:10px 0}#speechStatus:empty{display:none}#builder section{overflow-wrap:anywhere}#builder button{white-space:normal}#requirements small{display:block}nav button{min-height:52px}</style>
-<header><div class="row between"><a href="./">← EduRaya</a><button id="demo" style="background:#ffffff17;color:white">Try demo</button></div><h1>Teacher Timetable</h1><small>Classes 6–9　·　8 periods　·　Daily adjustment</small></header>
+.entry{display:grid;grid-template-columns:minmax(65px,22%) 1fr auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}.entry button{white-space:normal;overflow-wrap:anywhere}#planError,#planStatus{margin:12px 0;font-weight:650}#proposal td{min-width:100px}#proposal th{white-space:nowrap}#proposal details{padding:8px}#planForm details{box-shadow:none}#planForm label{min-width:0}#sayAbsent{background:var(--tint);padding:14px;border-radius:14px;margin:10px 0}#speechStatus:empty{display:none}#builder section{overflow-wrap:anywhere}#builder button{white-space:normal}#requirements small{display:block}nav button{min-height:52px}.choice{margin:14px 0;background:var(--tint);border-radius:14px;padding:14px}.choice p{margin:8px 0 2px;font-size:14px}.course{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr) minmax(85px,.4fr) 40px;gap:10px;align-items:end;padding:12px 0;border-top:1px solid var(--line)}.course label{min-width:0}#courses{margin-top:10px}.course button{height:45px}.combined{background:var(--tint);font-weight:650}#classTable td{min-width:100px}#slots input{font-size:14px}#roster td small{display:block}#roster td{min-width:78px}
+@media(max-width:640px){.course{grid-template-columns:1fr 88px 38px;gap:6px}.course label:first-child{grid-column:1/-1}.course input,.course select{padding:9px 5px}.choice{padding:10px}.choice button{font-size:14px}}
+@media print{#roster td,#roster th{min-width:0!important;font-size:9pt;overflow-wrap:anywhere}#roster td small{font-size:8pt}}
+</style>
+<header><div class="row between"><a href="./">← EduRaya</a><button id="demo" style="background:#ffffff17;color:white">Try demo</button></div><h1>Teacher Timetable</h1><small>Classes 6–12 · Arts & Science　·　8 periods　·　Daily adjustment</small></header>
 <main>
 <nav><button id="build">✦ Auto बनाएं</button><button id="regular" aria-selected="true">साप्ताहिक टाइमटेबल</button><button id="daily" aria-selected="false">Daily duty / अनुपस्थिति</button></nav>
 <div id="saveState" role="status"></div>
@@ -23,7 +26,9 @@ textarea{width:100%;min-height:180px}summary{color:var(--accent)}details[open] s
 <div class="row between"><h2>Automatic timetable</h2><button id="importStaff">Use saved teachers</button></div>
 <p>हर शिक्षक की जानकारी भरें। पीरियड अपने आप लगेंगे। एक बार सेव करने पर यही टाइमटेबल हर हफ्ते चलेगा।</p>
 <form id="planForm">
-<div class="row"><label>Teacher name<input id="pn" required maxlength="50" placeholder="e.g. Asha"></label><label>Subject<input id="ps" maxlength="40" placeholder="Maths"></label></div>
+<div class="row"><label>Teacher name<input id="pn" required maxlength="50" placeholder="e.g. Asha"></label><label>Subject<input id="ps" list="subjectsList" maxlength="40" placeholder="Maths"></label></div>
+<div class="choice"><button id="more" type="button">＋ Class & subject / Common lecture</button><p>एक शिक्षक के कई विषय? हर विषय और कक्षा के लिए एक पंक्ति जोड़ें। +1 यानी 11वीं, +2 यानी 12वीं।</p><div id="courses"></div><button type="button" id="nextCourse" hidden>＋ Add another class / subject</button><p id="courseHelp" hidden>Common में Arts और Science एक साथ बैठेंगे। अलग पढ़ाने के लिए Arts और Science की दो पंक्तियाँ बनाएँ। संख्या नीचे चुने दिन या सप्ताह के हिसाब से भरें।</p></div>
+<datalist id="subjectsList"><option value="Hindi"><option value="English"><option value="Maths"><option value="Science"><option value="Physics"><option value="Chemistry"><option value="Biology"><option value="History"><option value="Geography"><option value="Political Science"><option value="Physical Education"><option value="Economics"><option value="Computer Science"><option value="Punjabi"><option value="SST"></datalist>
 <fieldset><legend>Classes · कक्षाएँ चुनें</legend><div id="pc" class="row"></div></fieldset>
 <div class="row"><label>Availability<select id="pa"><option value="full">Full day · P1–8</option><option value="am">First 4 · P1–4</option><option value="pm">Last 4 · P5–8</option></select></label><label>Arrival time<input id="pt" type="time" required></label><label>Free per day · कम से कम<select id="pf"></select></label></div>
 <fieldset><legend>Teaching days</legend><div class="row" id="pd"></div></fieldset>
@@ -42,7 +47,7 @@ textarea{width:100%;min-height:180px}summary{color:var(--accent)}details[open] s
 <section><div class="row between"><h2>Class allocation</h2><select id="day" aria-label="Weekday"></select></div>
 <p>नाम पर क्लिक करके उस दिन के पीरियड बदलें। F = Free, — = उपलब्ध नहीं।</p>
 <div class="scroll"><table id="roster"></table></div>
-<details id="classView"><summary>Class-wise timetable · कक्षा 6–9</summary><div id="classTable"></div></details><div class="row noPrint"><button id="new" class="primary">＋ Add teacher</button><button onclick="print()">Print / PDF</button><button id="toDaily">Daily duty →</button></div></section>
+<details id="classView"><summary>Class-wise timetable · कक्षा 6–12</summary><div id="classTable"></div></details><div class="row noPrint"><button id="new" class="primary">＋ Add teacher</button><button onclick="print()">Print / PDF</button><button id="toDaily">Daily duty →</button></div></section>
 <section class="noPrint" id="editor"><h2 id="formTitle"></h2>
 <form id="teacher"><div class="row"><label>Teacher name<input id="name" required maxlength="50" placeholder="Teacher name"></label><label>Subject<input id="subject" maxlength="40" placeholder="Maths"></label></div>
 <fieldset><legend>कौन सी कक्षाएँ ले सकते हैं?</legend><div id="classes" class="row"></div></fieldset>
@@ -57,7 +62,7 @@ textarea{width:100%;min-height:180px}summary{color:var(--accent)}details[open] s
 <p id="dateNote"></p><form id="sayAbsent"><label>Absent teacher · नाम लिखें<input id="absenceText" placeholder="Asha is absent today" maxlength="400" required autocomplete="off"></label>
 <small>“Asha absent”, “आज सीमा छुट्टी पर हैं” या “Asha, Ravi” लिखें। First 4 या Last 4 भी लिख सकते हैं। “आज / today” हमेशा आज की तारीख चुनेगा।</small>
 <div class="row" style="margin:10px 0"><button class="primary">Assign duty</button><button type="button" id="clearAbsent">All present</button></div><p id="speechStatus" role="status"></p></form>
-<div id="absences"></div><p>केवल उस कक्षा के लिए चुने गए, समय पर उपलब्ध और फ्री शिक्षक ही लगेंगे। एक शिक्षक की एक समय में एक ही ड्यूटी लगेगी।</p>
+<div id="absences"></div><p>केवल उस कक्षा के लिए चुने गए, समय पर उपलब्ध और फ्री शिक्षक ही लगेंगे। पहले उसी विषय के शिक्षक को प्राथमिकता मिलेगी। दूसरे विषय की ड्यूटी पर Supervision लिखा होगा।</p>
 <label><input type="checkbox" id="relax"> आज ज़रूरत पड़ने पर सुरक्षित रखे फ्री पीरियड भी इस्तेमाल करें</label></section>
 <section><h2 id="title"></h2><div id="stats" class="row"></div>
 <div class="scroll"><table id="result"></table></div><p id="hint"></p>
@@ -66,7 +71,7 @@ textarea{width:100%;min-height:180px}summary{color:var(--accent)}details[open] s
 </main>
 <script>
 'use strict';
-const $=id=>document.getElementById(id), periods=[0,1,2,3,4,5,6,7],grades=['6','7','8','9'],days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],key='eduraya.duty.1';
+const $=id=>document.getElementById(id), periods=[0,1,2,3,4,5,6,7],grades=['6','7','8','9','10','+1 Arts','+1 Science','+2 Arts','+2 Science'],groupsAll=[...grades,'+1 Common','+2 Common'],days=['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'],key='eduraya.duty.1';
 const el=(tag,text,parent,cls)=>{let n=document.createElement(tag);if(text!=null)n.textContent=text;if(cls)n.className=cls;if(parent)parent.append(n);return n};
 const opts=(s,items,value)=>{s.replaceChildren();for(let [v,t] of items)s.add(new Option(t,v));s.value=value};
 function tick(host,text,v,on){const l=el('label',null,$(host),'chip'),b=el('input',null,l);b.type='checkbox';b.value=v;b.checked=on;l.append(' '+text)}
@@ -78,6 +83,30 @@ let data=initial(),demo=false,editing='',message='',blocked=false;
 try{let d=JSON.parse(localStorage.getItem(key));if(d)data=d;else data.school=JSON.parse(localStorage.getItem('ed15:school'))||''}catch{blocked=true}
 function status(){ $('saveState').textContent=demo?'DEMO · नमूना डेटा अलग है। Exit demo से अपने रिकॉर्ड पर लौटें।':blocked?'सेव नहीं हुआ। Browser storage जाँचें।':'इस ब्राउज़र में सेव होता है। WhatsApp पर भेजने से पहले ड्यूटी जाँचें।';$('saveState').className=blocked?'red':''}
 function save(){if(!demo&&!blocked)try{localStorage.setItem(key,JSON.stringify(data))}catch{blocked=true}status()}
+const parts=Object.fromEntries(groupsAll.map(g=>[g,g.endsWith('Common')?[g.slice(0,2)+' Arts',g.slice(0,2)+' Science']:[g]]));
+function rooms(g){return parts[g]||[]}
+function clashes(a,b){return rooms(a).some(g=>rooms(b).includes(g))}
+function teaches(t,g){return rooms(g).every(x=>t.allowed.some(a=>rooms(a).includes(x)))}
+function lesson(t,d,p){return t.week[d]?.subjects?.[p]||t.subject||''}
+function summary(rows){return [...new Set(rows.map(x=>x.subject).filter(Boolean))].join(', ')}
+function courses(){return Array.from($('courses').children,row=>({grade:row.querySelector('select').value,subject:row.querySelector('input').value.trim(),n:+row.querySelector('input[type=number]').value}))}
+function addCourse(item={}){
+ const card=el('div',null,$('courses'),'course');
+ const sel=el('select',null,el('label','Class / Stream',card));
+ opts(sel,groupsAll.map(g=>[g,g.endsWith('Common')?g+' · Arts + Science':g.startsWith('+')?g:'Class '+g]),item.grade||'6');
+ const name=el('input',null,el('label','Subject',card));name.value=item.subject||'';name.required=true;name.maxLength=40;name.placeholder='English';name.setAttribute('list','subjectsList');
+ const n=el('input',null,el('label','Lectures',card));n.type='number';n.min=0;n.max=56;n.required=true;n.value=item.n??1;
+ const del=el('button','×',card,'red');del.type='button';del.setAttribute('aria-label','Remove subject');
+ del.onclick=()=>{card.remove();dirty=true;invalidate();capacity()};
+}
+$('nextCourse').onclick=$('more').onclick=()=>{
+ if(!$('courses').children.length){
+ const marked=checked('pc'),subject=$('ps').value.trim(),fields=Array.from($('targets').querySelectorAll('input')).filter(f=>!f.disabled&&f.value!=='');
+ if(fields.length)for(const f of fields)addCourse({grade:f.dataset.g,subject,n:+f.value});
+ else addCourse({grade:marked[0],subject,n:+$('pl').value||1})
+ }else addCourse({subject:courses().at(-1).subject});
+ dirty=true;invalidate();capacity()
+};
 const day=()=>+$('day').value,active=(s,p,t=data.times)=>!!s&&(s.shift==='full'||(s.shift==='am')===(p<4))&&s.arrival<=t[p],num=p=>'P'+(p+1);
 const base=()=>({shift:'full',arrival:data.times[0],free:1,slots:periods.map(()=> '')});
 function timings(){
@@ -93,11 +122,14 @@ $('setTime').onclick=()=>{
  }
  for(const item of plan()){const start=item.shift==='pm'?4:0;if(item.arrival===data.times[start])item.arrival=t[start]}data.staff=staff;data.school=$('school').value.trim();data.times=t;save();render();$('setTime').closest('details').open=false
 };
-function drawSlots(values){
+function drawSlots(values,subjects=Array.from($('slots').querySelectorAll('input'),x=>x.value)){
  const s={shift:$('shift').value,arrival:$('arrival').value};$('slots').replaceChildren();
  const permitted=checked('classes');
  for(const p of periods){let sel=el('select',null,el('label',num(p)+' · '+data.times[p],$('slots')));sel.disabled=!active(s,p);
- opts(sel,[['',sel.disabled?'—':'Free'],...permitted.map(c=>[c,'Class '+c])],sel.disabled?'':permitted.includes(values[p])?values[p]:'')}
+ opts(sel,[['',sel.disabled?'—':'Free'],...permitted.map(c=>[c,'Class '+c])],sel.disabled?'':permitted.includes(values[p])?values[p]:'');
+ const sub=el('input',null,sel.parentElement);sub.maxLength=40;sub.placeholder='Subject';sub.setAttribute('list','subjectsList');sub.value=subjects[p]||'';sub.hidden=!sel.value;
+ sel.onchange=()=>{sub.hidden=!sel.value;if(!sel.value)sub.value=''}
+ }
  count()
 }
 const slots=()=>Array.from($('slots').querySelectorAll('select'),x=>x.value);
@@ -106,10 +138,10 @@ function edit(t){
  editing=t?.id||'';const s=t?.week[day()]||base();
  $('formTitle').textContent=(t?'Edit teacher':'Add teacher')+' · '+days[day()];$('remove').hidden=!t;
  $('name').value=t?.name||'';$('subject').value=t?.subject||'';$('classes').replaceChildren();
- grades.forEach(c=>tick('classes','Class '+c,c,t?t.allowed.includes(c):true));
+ groupsAll.forEach(c=>tick('classes',c.startsWith('+')?c:'Class '+c,c,t?t.allowed.includes(c):+c<=9));
  $('apply').replaceChildren();days.forEach((d,i)=>tick('apply',d.slice(0,3),i,t?i===day():i<6||i===day()));
  $('shift').value=s.shift;$('arrival').value=s.arrival;opts($('free'),periods.map(i=>[i,i+' free']),s.free);
- $('error').textContent='';drawSlots(s.slots)
+ $('error').textContent='';drawSlots(s.slots,s.subjects||[])
 }
 $('classes').onchange=()=>drawSlots(slots());$('arrival').onchange=()=>drawSlots(slots());$('slots').onchange=$('free').onchange=count;
 $('shift').onchange=()=>{$('arrival').value=data.times[$('shift').value==='pm'?4:0];drawSlots(slots())};
@@ -118,11 +150,11 @@ $('teacher').onsubmit=e=>{
  e.preventDefault();const name=$('name').value.trim(),allowed=checked('classes'),apply=checked('apply').map(Number);
  if(!name||!allowed.length||!apply.length)return fail('नाम, कक्षा और दिन चुनें।');
  if(data.staff.some(t=>t.id!==editing&&t.name.toLowerCase()===name.toLowerCase()))return fail('इस नाम का शिक्षक पहले से है। नाम में अंतर रखें।');
- const s={shift:$('shift').value,arrival:$('arrival').value,free:+$('free').value,slots:slots()};
+ const s={shift:$('shift').value,arrival:$('arrival').value,free:+$('free').value,slots:slots(),subjects:Array.from($('slots').querySelectorAll('input'),f=>f.value.trim())};
  if(!periods.some(p=>active(s,p))||periods.filter(p=>active(s,p)&&!s.slots[p]).length<s.free)return fail('फ्री पीरियड या आगमन का समय जाँचें।');
  let week=structuredClone(data.staff.find(t=>t.id===editing)?.week||days.map(()=>null));
  for(const d of apply){for(const p of periods)if(s.slots[p]){
- const other=data.staff.find(t=>t.id!==editing&&t.week[d]?.slots[p]===s.slots[p]);
+ const other=data.staff.find(t=>t.id!==editing&&clashes(t.week[d]?.slots[p],s.slots[p]));
  if(other)return fail(days[d]+' '+num(p)+' · Class '+s.slots[p]+' पहले से '+other.name+' को दी गई है।')
  }week[d]=structuredClone(s)}
  if(week.some(w=>w?.slots.some(c=>c&&!allowed.includes(c))))return fail('दूसरे दिन में यह कक्षा अभी भी लगी है। पहले वह पीरियड बदलें।');
@@ -138,7 +170,7 @@ function roster(){
  for(const t of data.staff){
  let s=t.week[day()];r=el('tr',null,table);const cell=el('td',null,r),b=el('button',t.name,cell,'noPrint');el('strong',t.name,cell,'printOnly');el('small',t.subject+' · '+(s?s.arrival:'Off'),el('div',null,cell));
  b.onclick=()=>{edit(t);$('editor').scrollIntoView({block:'start'})};
- for(const p of periods)el('td',!active(s,p)?'—':s.slots[p]||'F',r,s?.slots[p]?'':'muted');
+ for(const p of periods){const cell=el('td',!active(s,p)?'—':s.slots[p]||'F',r,s?.slots[p]?'':'muted');if(s?.slots[p])el('small',lesson(t,day(),p),cell)}
  el('td',periods.filter(p=>active(s,p)&&!s.slots[p]).length,r)
  }
  if(!data.staff.length)el('td','Auto बनाएं से शिक्षक जोड़ें या Try demo देखें।',el('tr',null,table)).colSpan=10
@@ -157,6 +189,11 @@ function attendance(){
  if(!$('absences').children.length)el('p','इस दिन के लिए पहले टाइमटेबल भरें।',$('absences'));allocate()
 }
 // Minimum-cost maximum flow. One seat per teacher and period, with progressively costlier daily loads.
+function matchesSubject(c,j){
+ const sub=j.subject??j.t.subject;
+ if(!sub)return false;
+ return c.skills?.some(x=>rooms(j.grade).every(k=>rooms(x.grade).includes(k))&&x.subject.toLowerCase()===sub.toLowerCase())||c.subject?.toLowerCase()===sub.toLowerCase()||c.week?.some(w=>w?.slots.some((g,p)=>clashes(j.grade,g)&&w.subjects?.[p]?.toLowerCase()===sub.toLowerCase()))
+}
 function solve(jobs,candidates,can,rec){
  let used=new Set(),load={},out={};
  const seat=(id,p)=>id+'_'+p;
@@ -179,7 +216,7 @@ function solve(jobs,candidates,can,rec){
  const links=[];
  for(const j of jobs)if(!(j.key in out)){
  edge('start',j.key);
- for(const c of candidates)if(can(c,j)&&!used.has(seat(c.id,j.p)))links.push([j.key,c.id,edge(j.key,seat(c.id,j.p),c.subject&&c.subject.toLowerCase()===j.t.subject.toLowerCase()?0:1)])
+ for(const c of candidates)if(can(c,j)&&!used.has(seat(c.id,j.p)))links.push([j.key,c.id,edge(j.key,seat(c.id,j.p),matchesSubject(c,j)?0:100000)])
  }
  while(graph.has('start')){
  const dist=new Map([['start',0]]),prev=new Map(),q=['start'];
@@ -198,13 +235,13 @@ function allocate(){
  const s=t.week[d];if(!s)continue;
  const free=[];
  for(const p of periods)if(active(s,p)){
- if(away(rec.absent[t.id],p)){if(s.slots[p])jobs.push({p,t,grade:s.slots[p],key:'job'+t.id+'-'+p+'-'+s.slots[p]})}
+ if(away(rec.absent[t.id],p)){if(s.slots[p])jobs.push({p,t,subject:lesson(t,d,p),grade:s.slots[p],key:'job'+t.id+'-'+p+'-'+s.slots[p]})}
  else if(!s.slots[p])free.push(p)
  }
  const limit=free.length-(rec.relax?0:s.free);if(limit>0)candidates.push({...t,free,limit})
  }
- jobs.sort((a,b)=>a.p-b.p||a.grade-b.grade);
- const can=(c,j)=>c.allowed.includes(j.grade)&&c.free.includes(j.p);
+ jobs.sort((a,b)=>a.p-b.p||groupsAll.indexOf(a.grade)-groupsAll.indexOf(b.grade));
+ const can=(c,j)=>teaches(c,j.grade)&&c.free.includes(j.p);
  const result=solve(jobs,candidates,can,rec),missing=jobs.filter(j=>!result[j.key]).length;
  const table=$('result');table.replaceChildren();$('stats').replaceChildren();
  const stamp=date().split('-').reverse().join('/')+' · '+days[d];
@@ -215,13 +252,14 @@ function allocate(){
  for(const j of jobs){
  const id=result[j.key]||'',name=candidates.find(c=>c.id===id)?.name||'PENDING';
  tr=el('tr',null,table);el('small',data.times[j.p],el('div',null,el('td',num(j.p),tr)));el('td',j.grade,tr);
- el('small',j.t.subject,el('div',null,el('td',j.t.name,tr)));
+ el('small',j.subject,el('div',null,el('td',j.t.name,tr)));
  const cell=el('td',null,tr),sel=el('select',null,cell);sel.setAttribute('aria-label',num(j.p)+' Class '+j.grade+' duty');
  const choices=candidates.filter(c=>can(c,j)&&!jobs.some(k=>k!==j&&k.p===j.p&&rec.pins[k.key]===c.id)&&jobs.filter(k=>k!==j&&rec.pins[k.key]===c.id).length<c.limit);
  opts(sel,[['auto','↻ Auto'],['','Pending'],...choices.map(c=>[c.id,c.name])],id);if(!id)sel.className='warn';
- el('span',name,cell,'printOnly');if(j.key in rec.pins)el('small','Manual',cell,'noPrint');
+ const coverOnly=id&&j.subject&&!matchesSubject(candidates.find(c=>c.id===id),j);
+ el('span',name,cell,'printOnly');if(coverOnly)el('small',' · Supervision',cell);if(j.key in rec.pins)el('small','Manual',cell,'noPrint');
  sel.onchange=()=>{if(sel.value==='auto')delete rec.pins[j.key];else rec.pins[j.key]=sel.value;allocate();save()};
- rows.push(num(j.p)+' '+data.times[j.p]+' | '+j.grade+' | '+j.t.name+(j.t.subject?' ('+j.t.subject+')':'')+' → '+name)
+ rows.push(num(j.p)+' '+data.times[j.p]+' | '+j.grade+' | '+j.t.name+(j.subject?' ('+j.subject+')':'')+' → '+name+(coverOnly?' (Supervision)':''))
  }
  $('hint').textContent=!jobs.length?'चुने हुए दिन और अनुपस्थिति में कोई पीरियड खाली नहीं हुआ।':missing?'Pending वाली कक्षाओं के लिए ड्यूटी तय करना बाकी है।':'सभी खाली पीरियड के लिए ड्यूटी लगी है।';
  if(jobs.length)el('p','नाम चुनकर ड्यूटी बदलें। बाकी Auto ड्यूटी फिर से बँट सकती हैं।',$('hint'),'noPrint');
@@ -257,18 +295,26 @@ function resetPlan(t){
  opts($('pf'),periods.map(i=>[i,i+' free']),t?.free??1);
  $('pc').replaceChildren();$('pd').replaceChildren();$('targets').replaceChildren();
  grades.forEach(g=>{
- tick('pc','Class '+g,g,t?t.allowed.includes(g):true);
+ tick('pc',g.startsWith('+')?g:'Class '+g,g,t?t.allowed.includes(g):+g<=9);
  let f=el('input',null,el('label','Class '+g,$('targets')));f.type='number';f.min=0;f.max=56;f.placeholder='Auto';f.dataset.g=g;f.value=t?.targets[g]??''
  });
  days.forEach((d,i)=>tick('pd',dayLabel(i),i,t?t.work.includes(i):i<6));
  $('pmode').value=t?.mode||'daily';$('pl').value=t?.total??'';
+ $('courses').replaceChildren();for(const row of t?.courses||[])addCourse(row);
  $('planError').textContent='';$('addPlan').textContent=t?'Save changes':'＋ Add teacher';capacity()
 }
 function capacity(){
+ const rows=courses(),multi=rows.length>0;
+ $('pc').parentElement.hidden=$('ps').parentElement.hidden=$('targets').closest('details').hidden=multi;
+ $('courseHelp').hidden=!multi;$('pl').readOnly=multi;
+ $('nextCourse').hidden=!multi;$('more').textContent=multi?'＋ Add another class / subject':'＋ Class & subject / Common lecture';
+ if(multi)$('pl').value=rows.reduce((a,x)=>a+x.n,0);
+ for(const f of $('targets').querySelectorAll('input'))f.required=false;
+
  const s={shift:$('pa').value,arrival:$('pt').value},cap=Math.max(0,periods.filter(p=>active(s,p)).length-+$('pf').value);
  const n=$('pmode').value==='daily'?1:checked('pd').length;
  $('avail').textContent='Maximum '+(cap*n)+' lectures '+(n===1&&$('pmode').value==='daily'?'per day':'per week')+' · '+cap+' per working day';
- for(const f of $('targets').querySelectorAll('input'))f.disabled=f.parentElement.hidden=!checked('pc').includes(f.dataset.g)
+ for(const f of $('targets').querySelectorAll('input'))f.disabled=f.parentElement.hidden=multi||!checked('pc').includes(f.dataset.g)
 }
 $('planForm').oninput=()=>{dirty=true;invalidate();capacity()};
 $('pa').onchange=()=>{$('pt').value=data.times[$('pa').value==='pm'?4:0];capacity()};
@@ -284,6 +330,12 @@ function validate(t){
 $('planForm').onsubmit=e=>{
  e.preventDefault();const t={id:editingPlan||crypto.randomUUID(),name:$('pn').value.trim(),subject:$('ps').value.trim(),allowed:checked('pc'),work:checked('pd').map(Number),shift:$('pa').value,arrival:$('pt').value,free:+$('pf').value,mode:$('pmode').value,total:+$('pl').value,targets:{}};
  for(const f of $('targets').querySelectorAll('input'))if(!f.disabled&&f.value!=='')t.targets[f.dataset.g]=+f.value;
+ const rows=courses();
+ if(rows.length){
+ if(rows.some(x=>!x.subject)){$('planError').textContent='हर पंक्ति में विषय लिखें।';return}
+ t.courses=rows;t.allowed=[...new Set(rows.map(x=>x.grade))];t.subject=summary(rows);t.total=rows.reduce((a,x)=>a+x.n,0);
+ for(const x of rows)t.targets[x.grade]=(t.targets[x.grade]||0)+x.n
+ }
  const error=validate(t)||(plan().some(x=>x.id!==t.id&&norm(x.name)===norm(t.name))?'इस नाम का शिक्षक पहले से है।':'');
  if(error){$('planError').textContent=error;return}
  if(editingPlan)data.plan[plan().findIndex(x=>x.id===editingPlan)]=t;else plan().push(t);
@@ -297,7 +349,7 @@ function drawPlan(){
  const b=el('button',t.name,row);b.onclick=()=>{resetPlan(t);$('pn').focus()};
  const info=el('div',null,row);
  el('strong',[t.subject,t.total+(t.mode==='daily'?' / day':' / week'),t.shift==='full'?'P1–8':t.shift==='am'?'P1–4':'P5–8',t.free+' free'].filter(Boolean).join(' · '),info);
- el('small','Class '+t.allowed.map(g=>g+(g in t.targets?' ('+t.targets[g]+')':'')).join(', ')+' · '+t.work.map(dayLabel).join(' '),el('div',null,info));
+ el('small',(t.courses?t.courses.map(x=>x.grade+' '+x.subject+' × '+x.n).join(' · '):'Class '+t.allowed.map(g=>g+(g in t.targets?' ('+t.targets[g]+')':'')).join(', '))+' · '+t.work.map(dayLabel).join(' '),el('div',null,info));
  const remove=el('button','×',row,'red');remove.setAttribute('aria-label','Remove '+t.name);remove.onclick=()=>{if(confirm(t.name+' को ड्राफ्ट से हटाएँ?')){data.plan=plan().filter(x=>x!==t);if(editingPlan===t.id)resetPlan();save();drawPlan()}}
  }
 }
@@ -305,14 +357,20 @@ $('importStaff').onclick=()=>{
  if(!confirm('ड्राफ्ट में सेव टाइमटेबल के नाम और साप्ताहिक लेक्चर भरें? हर शिक्षक की पहली शिफ्ट पूरे सप्ताह के लिए ली जाएगी।'))return;
  data.plan=data.staff.map(t=>{
  const s=t.week.find(Boolean)||base(),targets=Object.fromEntries(t.allowed.map(g=>[g,0]));
- for(const w of t.week)if(w)for(const g of w.slots)if(g)targets[g]++;
- return {id:t.id,name:t.name,subject:t.subject,allowed:t.allowed,work:days.map((x,i)=>i).filter(i=>t.week[i]),shift:s.shift,arrival:s.arrival,free:s.free,targets,mode:'week',total:Object.values(targets).reduce((a,b)=>a+b,0)}
+ const rows=[];
+ for(const [d,w] of t.week.entries())if(w)for(const [p,g] of w.slots.entries())if(g){
+ targets[g]++;const subject=lesson(t,d,p);let row=rows.find(x=>x.subject===subject&&x.grade===g);
+ if(row)row.n++;else rows.push({grade:g,subject,n:1})
+ }
+ for(const x of t.skills||[])if(!rows.some(r=>r.grade===x.grade&&r.subject===x.subject))rows.push({...x,n:0});
+ if(rows.length&&rows.every(x=>x.subject))for(const g of t.allowed)if(!targets[g]&&!rows.some(x=>x.grade===g))rows.push({grade:g,subject:t.subject.split(', ')[0]||'Duty',n:0});
+ return {courses:rows.length&&rows.every(x=>x.subject)?rows:undefined,id:t.id,name:t.name,subject:t.subject,allowed:t.allowed,work:days.map((x,i)=>i).filter(i=>t.week[i]),shift:s.shift,arrival:s.arrival,free:s.free,targets,mode:'week',total:Object.values(targets).reduce((a,b)=>a+b,0)}
  });save();resetPlan();drawPlan()
 };
 // Place the most constrained remaining group first. Backtrack with a time bound.
 function buildWeek(list,ms=1400){
  const until=performance.now()+ms;
- const teachers=list.map(t=>({id:t.id,name:t.name,allowed:t.allowed,subject:t.subject,week:days.map((_,d)=>t.work.includes(d)?{...base(),shift:t.shift,arrival:t.arrival,free:t.free}:null)}));
+ const teachers=list.map(t=>({skills:t.courses?.map(x=>({grade:x.grade,subject:x.subject})),id:t.id,name:t.name,allowed:t.allowed,subject:t.subject,week:days.map((_,d)=>t.work.includes(d)?{...base(),subjects:periods.map(()=>''),shift:t.shift,arrival:t.arrival,free:t.free}:null)}));
  const room=days.map(()=>periods.map(()=>new Set())),groups=[];
  const capacities=list.map(t=>periods.filter(p=>active(t,p)).length-t.free);
  const load=list.map(()=>days.map(()=>0)),freq=list.map(()=>days.map(()=>({})));
@@ -322,16 +380,20 @@ function buildWeek(list,ms=1400){
  const rem=t.total-Object.values(t.targets).reduce((a,b)=>a+b,0);
  for(const work of t.mode==='daily'?t.work.map(d=>[d]):[t.work]){
  if(work.length===1)total[work[0]]+=t.total;
- for(const [g,n] of Object.entries(t.targets))if(n){
- groups.push({i,work,classes:[g],n});
- if(work.length===1){const f=fixed[work[0]];f[g]=(f[g]||0)+n;if(f[g]>8)throw Error(days[work[0]]+' · Class '+g+' में 8 से ज़्यादा लेक्चर हैं।')}
+ for(const {grade:g,n,subject} of t.courses||Object.entries(t.targets).map(([grade,n])=>({grade,n,subject:t.subject})))if(n){
+ groups.push({i,work,classes:[g],subject,n});
+ if(work.length===1){const f=fixed[work[0]];for(const k of rooms(g)){f[k]=(f[k]||0)+n;if(f[k]>8)throw Error(days[work[0]]+' · Class '+k+' में 8 से ज़्यादा लेक्चर हैं।')}}
  }
  if(rem)groups.push({i,work,classes:t.allowed.filter(g=>!(g in t.targets)),n:rem})
  }
  }
- if(total.some(x=>x>32))throw Error('चार कक्षाओं में एक दिन में अधिकतम 32 लेक्चर लग सकते हैं।');
+ if(total.some(x=>x>72))throw Error('एक दिन में अधिकतम 72 कक्षा पीरियड हैं।');
+ for(const g of grades){
+ const req=groups.filter(x=>x.classes.every(c=>rooms(c).includes(g)));
+ if(req.reduce((a,b)=>a+b.n,0)>8*new Set(req.flatMap(x=>x.work)).size)throw Error(g+' · कुल लेक्चर उपलब्ध समय से अधिक हैं।')
+ }
  const need=groups.reduce((n,x)=>n+x.n,0);
- if(need>32*new Set(list.flatMap(t=>t.work)).size)throw Error('चुने दिनों में कुल लेक्चर उपलब्ध जगह से अधिक हैं।');
+ if(need>72*new Set(list.flatMap(t=>t.work)).size)throw Error('चुने दिनों में कुल लेक्चर उपलब्ध जगह से अधिक हैं।');
  let attempts=0;
  function search(left){
  if(!left)return true;
@@ -343,26 +405,26 @@ function buildWeek(list,ms=1400){
  const s=teachers[i].week[d],cap=capacities[i]-load[i][d];if(cap<=0)continue;
  let slots=0;
  for(const p of periods)if(active(s,p)&&!s.slots[p]){
- let found=false;for(const c of g.classes)if(!room[d][p].has(c)){
+ let found=false;for(const c of g.classes)if(rooms(c).every(k=>!room[d][p].has(k))){
  found=true;choices.push({d,p,c})
  }if(found)slots++
  }
  count+=Math.min(cap,slots)
  }
  if(count<g.n)return false;
- const score=(count-g.n)*8+g.classes.length+choices.length/500;
+ const score=(count-g.n)*8+g.classes.length+choices.length/500-(rooms(g.classes[0]).length-1)*2;
  if(score<best){best=score;chosen=g;options=choices}
  }
  const i=chosen.i,week=teachers[i].week;
  for(const x of options){
  const {d,p,c}=x;
- x.cost=load[i][d]*20+(freq[i][d][c]||0)*15+room[d][p].size*2+((p+i+d)%8)/10+((+c+i+p+d)%4)/20
+ x.cost=load[i][d]*20+(freq[i][d][c]||0)*15+room[d][p].size*2+((p+i+d)%8)/10+((groupsAll.indexOf(c)+i+p+d)%4)/20
  }
  options.sort((a,b)=>a.cost-b.cost);
  for(const {d,p,c} of options){
- const old=freq[i][d][c]||0;freq[i][d][c]=old+1;load[i][d]++;week[d].slots[p]=c;room[d][p].add(c);chosen.n--;
+ const old=freq[i][d][c]||0;freq[i][d][c]=old+1;load[i][d]++;week[d].slots[p]=c;week[d].subjects[p]=chosen.subject||list[i].subject;for(const k of rooms(c))room[d][p].add(k);chosen.n--;
  if(search(left-1))return true;
- chosen.n++;freq[i][d][c]=old;load[i][d]--;week[d].slots[p]='';room[d][p].delete(c)
+ chosen.n++;freq[i][d][c]=old;load[i][d]--;week[d].slots[p]='';week[d].subjects[p]='';for(const k of rooms(c))room[d][p].delete(k)
  }
  return false
  }
@@ -373,7 +435,8 @@ function classGrid(staff,d,host){
  const wrap=el('div',null,host,'scroll'),table=el('table',null,wrap);let row=el('tr',null,table);
  for(const title of ['Period',...grades.map(g=>'Class '+g)])el('th',title,row);
  for(const p of periods){row=el('tr',null,table);el('th',num(p),row);
- for(const g of grades){const t=staff.find(t=>t.week[d]?.slots[p]===g);const cell=el('td',t?t.name:'—',row);if(t?.subject)el('small',t.subject,el('div',null,cell))}
+ for(const g of grades){const t=staff.find(t=>rooms(t.week[d]?.slots[p]).includes(g));const common=t&&rooms(t.week[d].slots[p]).length===2;
+ const cell=el('td',t?t.name:'—',row,common?'combined':'');if(t)el('small',lesson(t,d,p)+(common?' · Common':''),el('div',null,cell))}
  }
 }
 $('generate').onclick=()=>{
@@ -382,13 +445,14 @@ $('generate').onclick=()=>{
  if(!plan().length)return status.textContent='कम से कम एक शिक्षक जोड़ें।';
  try{
  proposal=buildWeek(plan());
- const host=$('previewWeek');host.replaceChildren();let count=0,daysUsed=0;
+ const host=$('previewWeek');host.replaceChildren();let count=0,daysUsed=0,occupied=0;
  for(let d=0;d<7;d++)if(proposal.some(t=>t.week[d])){
  const box=el('details',null,host);box.open=daysUsed++===0;
  const n=proposal.reduce((a,t)=>a+(t.week[d]?.slots.filter(Boolean).length||0),0);count+=n;
- el('summary',days[d]+' · '+n+' / 32',box);classGrid(proposal,d,box)
+ const filled=proposal.reduce((a,t)=>a+(t.week[d]?.slots.reduce((b,g)=>b+rooms(g).length,0)||0),0);occupied+=filled;
+ el('summary',days[d]+' · '+n+' lectures · '+filled+' / 72 class periods',box);classGrid(proposal,d,box)
  }
- status.textContent=count+' lectures placed · '+(32*daysUsed-count)+' empty class periods.'+(count<32*daysUsed?' खाली पीरियड भरने के लिए लेक्चर बढ़ाएँ।':'');
+ status.textContent=count+' lectures placed · '+(72*daysUsed-occupied)+' empty class periods.'+(occupied<72*daysUsed?' खाली पीरियड भरने के लिए लेक्चर बढ़ाएँ।':'');
  $('proposal').hidden=false;$('proposal').scrollIntoView()
  }catch(e){status.textContent=e.message}
 };
