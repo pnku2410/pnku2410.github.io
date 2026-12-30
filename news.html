@@ -10,7 +10,17 @@ article{font-family:Georgia,"Noto Serif Devanagari","Nirmala UI",serif;backgroun
 @media print{header,section,aside>*:not(article){display:none!important}main,body,article,aside{display:block;margin:0;padding:0;background:white;box-shadow:none;min-height:0}h1,h2,#edition{break-after:avoid}article{font-size:12pt}img{max-height:75mm}}
 #story p{margin:0 0 .55em}#story p:last-child{margin:0}#paper.legacy,#paper.legacy *{font-family:NewsKruti,serif;font-weight:400}#paper.legacy #story{font-size:calc(var(--size) * 1.32);line-height:1.23;word-break:normal;hyphens:none}
 </style>
-<header><a href="./">← EduRaya</a><b>हिंदी न्यूज़ मेकर</b><a href="letterhead.html">लेटरहेड ↗</a></header>
+<style media="screen">
+body>header,body>header.top,body>nav.rayaNav{background:linear-gradient(118deg,#090f2d,#251d72 68%,#6241d9)!important;color:white!important;border:0!important;box-shadow:0 6px 24px #19104920}
+body>header a,body>header.top a,body>nav.rayaNav a{color:white!important;font-weight:650}
+body>header a:first-child,body>nav.rayaNav a:first-child{border-radius:12px;background:#ffffff18;padding:7px 10px}
+body>header a:first-child:hover,body>nav.rayaNav a:first-child:hover{background:#ffffff32}
+body>header button{background:#ffffff1f!important;color:white!important;border-color:#ffffff48!important}
+body>main>section,body>main>aside,body>main>form,body>main>div>section{border-radius:20px;box-shadow:0 6px 26px #271d6b0e}
+@media(prefers-color-scheme:light){body:not([data-theme=dark]){background:linear-gradient(128deg,#e4e6ff,#f6f5ff 64%,#ebe1ff) fixed}}
+body main button.main,body main button.primary{background:#583adb!important;color:white!important}
+body :is(input,select,textarea):focus-visible{outline:2px solid #8765ed;outline-offset:2px}
+</style><header><a href="./">← Dashboard</a><b>हिंदी न्यूज़ मेकर</b><a href="letterhead.html">लेटरहेड ↗</a></header>
 <main><section id="editor">
 <div class="bar"><b>खबर लिखें</b><button id="sample">नमूना देखें</button><button id="clear">नई खबर</button></div>
 <label>प्रारूप<select id="mode"><option value="2">समाचार पत्र · 2 कॉलम</option><option value="3">समाचार पत्र · 3 कॉलम</option><option value="1">प्रेस विज्ञप्ति · 1 कॉलम</option></select></label>
