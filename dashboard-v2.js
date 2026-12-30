@@ -40,10 +40,12 @@ function showHub(api){
  add(370,'Report Card\nGenerator','📊',8,'report result रिपोर्ट रिजल्ट marksheet अंक',()=>jump13(370)),
  add(20,'School Poster\nMaker','🖼️',9,'admission school poster पोस्टर दाखिला',()=>jump13(20)),
  add(26,'Attendance\nRegister','🗓️',8,'attendance register हाजिरी हाज़िरी उपस्थिति hajri',()=>jump13(26)),
- add(17,'Timetable','📆',4,'time table timetable समय सारणी टाइम टेबल',()=>jump13(17)),
+ add(17,'Timetable','📆',4,'time table timetable समय सारणी टाइम टेबल teacher shift free class assignment','timetable.html'),
  add('assembly','Morning\nAssembly','🎙️',5,'प्रार्थना सभा morning assembly','school-page.html#assembly'),
  add(34,'Teacher\nLetters','✉️',4,'teacher letters application आवेदन अवकाश पत्र',()=>jump13(34)),
  add('cv','Resume / CV\nBuilder','📇',4,'resume cv biodata रिज्यूमे बायोडाटा','school-page.html#cv')];
+ add('adjustment','Daily Teacher Duty','📋',4,'staff absent teacher adjustment substitution free period duty अनुपस्थित ड्यूटी छुट्टी','timetable.html#daily');
+ add('legacy17','Classic timetable','📄',4,'old timetable पुराना',()=>jump13(17));
  add('raya','RAYA Chat & Smart Tools','✨',10,'chatbot ai bot qr resize zip आवाज़ टूल स्मार्ट चैट','smart.html');
  add('whatsapp','WhatsApp Chat Mode','💬',7,'chat whatsapp वाट्सएप व्हाट्सएप',api.chat);
  add('vac','Vacation Homework','📚',5,'holiday summer winter homework गर्मी सर्दी छुट्टी गृहकार्य','vacation-homework.html?season=winter');
